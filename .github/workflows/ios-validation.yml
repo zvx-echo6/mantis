@@ -39,14 +39,15 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
+      # Start the simulator suites alongside Xcode. Each remains required before signing.
       matrix:
         check: >-
           ${{ fromJSON(inputs.check == 'native' && '["native-radio","native-app"]' ||
           inputs.check == 'release' && '["release"]' ||
           inputs.check == 'device' && '["device"]' ||
-          inputs.check == 'simulator' && '["simulator"]' ||
+          inputs.check == 'simulator' && '["simulator","native-radio","native-app"]' ||
           inputs.check == 'kotlin' && '["kotlin"]' ||
-          '["kotlin","simulator","device"]') }}
+          '["simulator","native-app","native-radio","device","kotlin"]') }}
     env:
       KOTLIN_CLI_JAVA_OPTIONS: -Xmx4608m -XX:ActiveProcessorCount=2
       KOTLIN_CLI_NO_WELCOME_BANNER: 'true'
@@ -71,8 +72,3 @@ jobs:
           path: ${{ runner.temp }}/demo-screenshots/MANTIS-*
           if-no-files-found: error
           retention-days: 7
-      # Full validation reuses the compiled test libraries while Xcode exercises the app on a separate Mac.
-      # A simulator-only rerun still exercises both the app and the native tests on one machine.
-      - name: Run Kotlin/Native regression tests on the simulator
-        if: (matrix.check == 'kotlin' && inputs.check != 'kotlin') || (matrix.check == 'simulator' && inputs.check == 'simulator')
-        run: scripts/ios/validate.sh native-tests
