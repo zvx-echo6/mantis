@@ -2,6 +2,7 @@
 import AVFoundation
 import KotlinModules
 import UIKit
+import Vision
 import VisionKit
 
 // DataScanner is Swift-only. Return the payload to the same import and confirmation UI as Android.
