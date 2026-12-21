@@ -5,9 +5,11 @@ import datetime
 import os
 import plistlib
 import re
+import subprocess
 import sys
 import uuid
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 APP = "com.echo6.mantis"
 
@@ -20,6 +22,20 @@ def require(condition, what):
 def load(path):
     with path.open("rb") as f:
         return plistlib.load(f)
+
+
+def signed_entitlements(app):
+    # Modern codesign displays a human-readable description unless XML is requested (Apple TN3125).
+    result = subprocess.run(
+        ["codesign", "--display", "--entitlements", "-", "--xml", str(app)], capture_output=True
+    )
+    require(result.returncode == 0, "entitlement extraction")
+    try:
+        entitlements = plistlib.loads(result.stdout)
+    except (plistlib.InvalidFileException, ExpatError, ValueError):
+        raise SystemExit("Distribution verification failed for entitlement format") from None
+    require(isinstance(entitlements, dict), "entitlement format")
+    return entitlements
 
 
 def check_identity(entitlements, team):
@@ -76,8 +92,10 @@ def main(stage, directory, app=None):
     embedded = load(root / "embedded.plist")
     inspect_profile(embedded, team, mode)
     require(embedded == profile, "embedded profile")
-    require((root / "code-cert0").read_bytes() in embedded["DeveloperCertificates"], "signing identity")
-    check_identity(load(root / "entitlements.plist"), team)
+    certificate = root / "code-cert0"
+    require(certificate.is_file(), "certificate extraction")
+    require(certificate.read_bytes() in embedded["DeveloperCertificates"], "signing identity")
+    check_identity(signed_entitlements(app), team)
 
 
 if __name__ == "__main__":

@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Exercise the archive gate using synthetic property lists only."""
+"""Exercise the archive gate with fixtures and a disposable local signature on macOS."""
 
 import datetime
 import plistlib
+import subprocess
+import sys
 import tempfile
 import unittest
 import uuid
 from pathlib import Path
 from unittest.mock import patch
 
-from signing import APP, inspect_profile, load, main
+from signing import APP, inspect_profile, load, main, signed_entitlements
 
 TEAM = "EXAMPLE123"
 
@@ -66,14 +68,15 @@ class SigningTests(unittest.TestCase):
         self.assertFalse(export["manageAppVersionAndBuildNumber"])
 
     @patch.dict("os.environ", TEAM_ID=TEAM, DESTINATION="device", BUILD_NUMBER="41")
-    def test_only_verified_device_build_passes(self):
+    @patch("signing.signed_entitlements")
+    def test_only_verified_device_build_passes(self, extract):
         info = {
             "CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "41", "CFBundleIdentifier": APP,
             "CFBundleDisplayName": "MANTIS", "CFBundleExecutable": "MANTIS", "MantisConfiguration": "Release",
         }
         self.write("profile", self.profile)
         self.write("embedded", self.profile)
-        self.write("entitlements", self.entitlements)
+        extract.return_value = self.entitlements
         self.write("Info", info)
         certificate = self.root / "code-cert0"
         certificate.write_bytes(b"fixture")
@@ -82,16 +85,53 @@ class SigningTests(unittest.TestCase):
         main("bundle", self.root, self.root)
         for name, original, change in [
             ("embedded", self.profile, {"UUID": str(uuid.uuid4())}),
-            ("entitlements", self.entitlements, {"get-task-allow": True}),
             ("Info", info, {"CFBundleVersion": "40"}), ("Info", info, {"MantisConfiguration": "Debug"}),
         ]:
             with self.subTest(name=name), self.assertRaises(SystemExit):
                 self.write(name, dict(original, **change))
                 main("bundle", self.root, self.root)
             self.write(name, original)
+        extract.return_value = dict(self.entitlements, **{"get-task-allow": True})
+        with self.assertRaisesRegex(SystemExit, "debug entitlements"):
+            main("bundle", self.root, self.root)
+        extract.return_value = self.entitlements
+        certificate.unlink()
+        with self.assertRaisesRegex(SystemExit, "certificate extraction"):
+            main("bundle", self.root, self.root)
         certificate.write_bytes(b"not-the-signer")
         with self.assertRaises(SystemExit):
             main("bundle", self.root, self.root)
+
+    @patch("signing.subprocess.run")
+    def test_extract_requires_machine_readable_entitlements(self, run):
+        run.return_value = subprocess.CompletedProcess([], 0, stdout=plistlib.dumps(self.entitlements))
+        self.assertEqual(signed_entitlements(self.root), self.entitlements)
+        run.assert_called_once_with(
+            ["codesign", "--display", "--entitlements", "-", "--xml", str(self.root)], capture_output=True
+        )
+        for output in (b"[Dict]\n", b"", plistlib.dumps([])):
+            run.return_value = subprocess.CompletedProcess([], 0, stdout=output)
+            with self.assertRaisesRegex(SystemExit, "entitlement format"):
+                signed_entitlements(self.root)
+        run.return_value = subprocess.CompletedProcess([], 1, stdout=plistlib.dumps(self.entitlements))
+        with self.assertRaisesRegex(SystemExit, "entitlement extraction"):
+            signed_entitlements(self.root)
+
+    @unittest.skipUnless(sys.platform == "darwin", "requires Apple's codesign")
+    def test_real_codesign_entitlements(self):
+        # Sign a throwaway Mach-O without a keychain identity or a provisioning profile.
+        binary = self.root / "test executable"
+        self.write("fixture", self.entitlements)
+        subprocess.run(
+            ["xcrun", "clang", "-x", "c", "-", "-o", str(binary)], input=b"int main(void) { return 0; }",
+            check=True, capture_output=True,
+        )
+        subprocess.run(
+            ["codesign", "--force", "--sign", "-", "--entitlements", str(self.root / "fixture.plist"), str(binary)],
+            check=True, capture_output=True,
+        )
+        check = signed_entitlements(binary)
+        self.assertEqual(check, self.entitlements)
 
 
 if __name__ == "__main__":
