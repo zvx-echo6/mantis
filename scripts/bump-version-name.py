@@ -23,7 +23,7 @@ VERSION_NAME_YAMLS = [
     REPO_ROOT / "apps/android-foss/module.yaml",
     REPO_ROOT / "apps/android-google/module.yaml",
 ]
-METAINFO = REPO_ROOT / "desktopApp/packaging/linux/org.meshtastic.MeshtasticDesktop.metainfo.xml"
+METAINFO = REPO_ROOT / "desktopApp/packaging/linux/com.echo6.mantis.desktop.metainfo.xml"
 SYNC = REPO_ROOT / "scripts/sync-play-changelog.py"
 PLACEHOLDER = "Stability and reliability fixes."
 

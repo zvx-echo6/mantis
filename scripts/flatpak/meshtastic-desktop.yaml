@@ -1,4 +1,4 @@
-# The meshtastic-desktop module of flathub/org.meshtastic.MeshtasticDesktop, which lists it by file name. stamp.py fills
+# The meshtastic-desktop module of com.echo6.mantis.desktop, which lists it by file name. stamp.py fills
 # in the @...@ fields and copies it there with the release's flatpak-sources.json and flatpak-sources.env.sh.
 # The sed drops desktopApp's JBR pin exactly as scripts/flatpak/generate.sh does: the build must take the SDK
 # extension's JDK, which flatpak-sources.env.sh exports as JAVA_HOME.
@@ -12,10 +12,10 @@ build-options:
     MESHTASTIC_BUILD_CHANNEL: release
 build-commands:
   - install -Dm755 meshtastic-wrapper.sh /app/bin/meshtastic-wrapper.sh
-  - install -Dm644 desktopApp/packaging/icons/icon_round.svg /app/share/icons/hicolor/scalable/apps/org.meshtastic.MeshtasticDesktop.svg
-  - install -Dm644 -t /app/share/applications desktopApp/packaging/linux/org.meshtastic.MeshtasticDesktop.desktop
-  - desktop-file-edit --set-key="Exec" --set-value="meshtastic-wrapper.sh %U" /app/share/applications/org.meshtastic.MeshtasticDesktop.desktop
-  - install -Dm644 -t /app/share/metainfo desktopApp/packaging/linux/org.meshtastic.MeshtasticDesktop.metainfo.xml
+  - install -Dm644 desktopApp/packaging/icons/icon_round.svg /app/share/icons/hicolor/scalable/apps/com.echo6.mantis.desktop.svg
+  - install -Dm644 -t /app/share/applications desktopApp/packaging/linux/com.echo6.mantis.desktop.desktop
+  - desktop-file-edit --set-key="Exec" --set-value="meshtastic-wrapper.sh %U" /app/share/applications/com.echo6.mantis.desktop.desktop
+  - install -Dm644 -t /app/share/metainfo desktopApp/packaging/linux/com.echo6.mantis.desktop.metainfo.xml
   # A block scalar: in a plain one the ': ' would make this a mapping, which flatpak-builder skips.
   - >-
     sed -i '/^ *distributions: \[jetbrains\]$/d' desktopApp/module.yaml

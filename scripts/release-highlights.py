@@ -21,7 +21,7 @@ PLACEHOLDER = (
     "## Highlights\n\n"
     "> [!WARNING]\n"
     "> No release highlights were found for {v}. Add a `<description>` for this version to\n"
-    "> `desktopApp/packaging/linux/org.meshtastic.MeshtasticDesktop.metainfo.xml`, or write them\n"
+    "> `desktopApp/packaging/linux/com.echo6.mantis.desktop.metainfo.xml`, or write them\n"
     "> here before publishing this draft.\n"
 )
 

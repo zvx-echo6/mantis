@@ -112,7 +112,7 @@ fun main() {
     AppGraphHolder.graph = appGraph
     // The console, plus the buffer the Debug screen views and exports.
     Logger.setLogWriters(listOf(platformLogWriter(), InMemoryLogBuffer))
-    Logger.i { "Meshtastic Web — Starting" }
+    Logger.i { "MANTIS — Starting" }
 
     ComposeViewport("webApp") {
         MeshtasticDiRoot(appGraph.metroViewModelFactory) {

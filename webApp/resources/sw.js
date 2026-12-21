@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-// Meshtastic Web's service worker: shows notifications and routes their clicks into the app, and keeps the app shell
+// MANTIS's service worker: shows notifications and routes their clicks into the app, and keeps the app shell
 // cached so a reload works offline. Served from the distribution root, so its scope is the directory the app is in.
 
-const CACHE = "meshtastic-shell-v2";
+const CACHE = "mantis-shell-v2";
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL("./", SCOPE).href;
 const OPEN_PARAM = "open";
@@ -31,7 +31,7 @@ const SHELL = /\.(wasm|js|mjs|css|png|svg|ico|webmanifest|json|cvr|xml|ttf|otf|w
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE).then((cache) => cache.addAll([INDEX, "webApp.mjs", "manifest.webmanifest"]))
-            .catch((e) => console.warn("Meshtastic SW: precache failed", e))
+            .catch((e) => console.warn("MANTIS SW: precache failed", e))
             .then(() => self.skipWaiting()),
     );
 });
@@ -39,7 +39,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((k) => k.startsWith("meshtastic-shell-") && k !== CACHE)
+            .then((keys) => Promise.all(keys.filter((k) => k.startsWith("mantis-shell-") && k !== CACHE)
                 .map((k) => caches.delete(k))))
             .then(() => self.clients.claim()),
     );

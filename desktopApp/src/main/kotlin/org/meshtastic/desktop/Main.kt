@@ -127,7 +127,7 @@ private const val DISK_CACHE_MAX_BYTES = 32L * 1024L * 1024L // 32 MiB
 private const val SKIP_CONNECT_CONFIRM_ARG = "--skip-connect-confirm"
 
 /** The window title, and the title the Linux tray item reports to its host. */
-internal const val APP_WINDOW_TITLE = "Meshtastic Desktop"
+internal const val APP_WINDOW_TITLE = "MANTIS"
 
 /**
  * Loads an SVG from JVM classpath resources and returns a [Painter].
@@ -163,7 +163,7 @@ fun main(args: Array<String>) {
         val appGraph = remember {
             installDesktopLogging(isDebug = DesktopBuildConfig.IS_DEBUG)
             RoomPoolTimeoutLog.install()
-            Logger.i { "Meshtastic Desktop — Starting" }
+            Logger.i { "MANTIS — Starting" }
             createGraph<DesktopAppGraph>().also { AppGraphHolder.graph = it }
         }
         val accessors = remember {
@@ -193,7 +193,7 @@ fun main(args: Array<String>) {
         .onFailure { Logger.w(it) { "Closing the native notification sender failed during shutdown" } }
     runCatching { AppGraphHolder.graph = null }
         .onFailure { Logger.w(it) { "Releasing the app graph failed during shutdown" } }
-    Logger.i { "Meshtastic Desktop — Stopped" }
+    Logger.i { "MANTIS — Stopped" }
 
     // Restores the exit application() no longer performs. Not optional: lingering non-daemon threads (coroutine
     // dispatchers, ktor pools, AWT stragglers) would otherwise keep the JVM alive after the last window closes,

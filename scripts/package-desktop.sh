@@ -4,11 +4,11 @@
 #   scripts/package-desktop.sh <version> <platform-id> <executable-jar> <out-dir>
 #
 # <platform-id> is linux-x64, linux-arm64, macos-arm64 or windows-x64. Output in <out-dir>:
-#   linux:   meshtastic-desktop_<v>-1_<arch>.deb, meshtastic-desktop-<v>-1.<arch>.rpm (jpackage's names),
-#            Meshtastic_Desktop-<v>-<uname -m>.AppImage and its .zsync (installed AppImages update through the .zsync)
-#   macos:   "Meshtastic Desktop-<v>.dmg"
-#   windows: "Meshtastic Desktop-<v>.msi" and "Meshtastic Desktop-<v>.exe"
-# With KEEP_JAR=true the jar, stripped of dependency signatures, is also written as Meshtastic_Desktop-<v>-<id>.jar.
+#   linux:   mantis-desktop_<v>-1_<arch>.deb, mantis-desktop-<v>-1.<arch>.rpm (jpackage's names),
+#            MANTIS-<v>-<uname -m>.AppImage and its .zsync (installed AppImages update through the .zsync)
+#   macos:   "MANTIS-<v>.dmg"
+#   windows: "MANTIS-<v>.msi" and "MANTIS-<v>.exe"
+# With KEEP_JAR=true the jar, stripped of dependency signatures, is also written as MANTIS-<v>-<id>.jar.
 # The bundled runtime is a jlinked JetBrains Runtime from the Kotlin Toolchain's cache (run `./kotlin package` first) or
 # $DESKTOP_JDK, a JBR SDK with jlink and jpackage. On macOS, SIGN_MACOS=true signs with APPLE_SIGNING_IDENTITY (hardened
 # runtime, desktopApp/entitlements.plist) and notarizes with APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID;
@@ -23,8 +23,8 @@ label=$1 id=$2 jar=$3 out=$4
 version="$((10#${BASH_REMATCH[1]})).$((10#${BASH_REMATCH[2]})).$((10#${BASH_REMATCH[3]}))"
 [ -f "$jar" ] || { echo "no jar at $jar" >&2; exit 2; }
 res=$root/desktopApp/src/main/resources
-name="Meshtastic Desktop"
-bundle_id=org.meshtastic.MeshtasticDesktop
+name="MANTIS"
+bundle_id=com.echo6.mantis.desktop
 
 case $id in
   linux-x64|linux-arm64|macos-arm64|windows-x64) ;;
@@ -61,7 +61,7 @@ with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED
         if not sig.match(item.filename):
             zout.writestr(item, zin.read(item.filename))
 PY
-if [ "${KEEP_JAR:-}" = true ]; then cp "$work/in/app.jar" "$out/Meshtastic_Desktop-$label-$id.jar"; fi
+if [ "${KEEP_JAR:-}" = true ]; then cp "$work/in/app.jar" "$out/MANTIS-$label-$id.jar"; fi
 
 # What the app loads that jdeps may miss (reflection, JNI): the list the Gradle build pinned, plus what jdeps finds.
 pinned=java.base,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.prefs,java.sql,jdk.accessibility,jdk.crypto.ec,jdk.httpserver,jdk.security.auth,jdk.unsupported
@@ -86,12 +86,12 @@ case $id in
   windows-*) icon=$res/icon.ico ;;
 esac
 common=(--input "$work/in" --main-jar app.jar --runtime-image "$work/runtime" --name "$name" --app-version "$version"
-  --vendor "Meshtastic LLC" --copyright "Meshtastic LLC" --description "Meshtastic Desktop" --icon "$icon"
+  --vendor "Echo6" --copyright "Meshtastic LLC" --description "MANTIS" --icon "$icon"
   "${java_opts[@]}" --dest "$work/dist")
 
 # Pinned by version and SHA-256; bump a version together with both of its hashes.
 build_appimage() {
-  local tool_sha runtime_sha tools=$work/appimage-tools uname_arch app_dir appdir slug=meshtastic-desktop
+  local tool_sha runtime_sha tools=$work/appimage-tools uname_arch app_dir appdir slug=mantis-desktop
   uname_arch=$(uname -m)
   case $uname_arch in
     x86_64) tool_sha=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
@@ -125,17 +125,17 @@ Type=Application
 Name=$name
 Exec=AppRun
 Icon=$slug
-Comment=Meshtastic Desktop Application
+Comment=MANTIS Application
 Categories=Network;
 Terminal=false
 EOF
   # `latest` skips prereleases, so internal builds also update to the newest production release. appimagetool writes the
   # .zsync into its working directory, so it packs from inside the output directory.
-  local repo=${GITHUB_REPOSITORY:-meshtastic/Meshtastic-Android} output="Meshtastic_Desktop-$label-$uname_arch.AppImage"
+  local repo=${GITHUB_REPOSITORY:-zvx-echo6/mantis} output="MANTIS-$label-$uname_arch.AppImage"
   mkdir -p "$work/appimage-out"
   (cd "$work/appimage-out" && ARCH=$uname_arch APPIMAGE_EXTRACT_AND_RUN=1 "$tools/appimagetool" --no-appstream \
     --runtime-file "$tools/runtime" \
-    -u "gh-releases-zsync|${repo%%/*}|${repo#*/}|latest|Meshtastic_Desktop-*-$uname_arch.AppImage.zsync" \
+    -u "gh-releases-zsync|${repo%%/*}|${repo#*/}|latest|MANTIS-*-$uname_arch.AppImage.zsync" \
     "$appdir" "$output" >&2)
   [ -f "$work/appimage-out/$output.zsync" ] || { echo "appimagetool wrote no .zsync" >&2; return 1; }
   cp "$work/appimage-out/$output" "$work/appimage-out/$output.zsync" "$out/"
@@ -149,11 +149,11 @@ build_dmg() {
   [ "${SIGN_MACOS:-}" = true ] && sign=true
   "$jdk/bin/jpackage" --type app-image "${common[@]}" --mac-package-name "$name" --mac-package-identifier "$bundle_id" \
     --mac-app-category public.app-category.utilities
-  "$pb" -c "Add :NSBluetoothAlwaysUsageDescription string Meshtastic uses Bluetooth to communicate with your Meshtastic radio device." "$plist"
-  "$pb" -c "Add :NSLocalNetworkUsageDescription string Meshtastic uses your local network to discover Meshtastic devices connected via WiFi." "$plist"
+  "$pb" -c "Add :NSBluetoothAlwaysUsageDescription string MANTIS uses Bluetooth to communicate with your Meshtastic radio device." "$plist"
+  "$pb" -c "Add :NSLocalNetworkUsageDescription string MANTIS uses your local network to discover Meshtastic devices connected via WiFi." "$plist"
   "$pb" -c "Add :NSUserNotificationAlertStyle string alert" "$plist"
   "$pb" -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" \
-    -c "Add :CFBundleURLTypes:0:CFBundleURLName string Meshtastic deep link" \
+    -c "Add :CFBundleURLTypes:0:CFBundleURLName string MANTIS deep link" \
     -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string meshtastic" "$plist"
   "$pb" -c "Set :LSMinimumSystemVersion 12.0" "$plist" 2>/dev/null || "$pb" -c "Add :LSMinimumSystemVersion string 12.0" "$plist"
   if [ "$sign" = true ]; then
@@ -179,9 +179,9 @@ build_dmg() {
 
 case $id in
   linux-*)
-    "$jdk/bin/jpackage" --type deb "${common[@]}" --linux-package-name meshtastic-desktop --linux-shortcut \
-      --linux-menu-group Network --linux-app-category Network --linux-deb-maintainer developers@meshtastic.org
-    "$jdk/bin/jpackage" --type rpm "${common[@]}" --linux-package-name meshtastic-desktop --linux-shortcut \
+    "$jdk/bin/jpackage" --type deb "${common[@]}" --linux-package-name mantis-desktop --linux-shortcut \
+      --linux-menu-group Network --linux-app-category Network
+    "$jdk/bin/jpackage" --type rpm "${common[@]}" --linux-package-name mantis-desktop --linux-shortcut \
       --linux-menu-group Network --linux-app-category Network --linux-rpm-license-type GPL-3.0-or-later
     cp "$work"/dist/*.deb "$work"/dist/*.rpm "$out/"
     build_appimage
@@ -190,8 +190,8 @@ case $id in
   windows-*)
     # The upgrade UUID makes an MSI replace the previous install instead of sitting beside it: never change it.
     for t in msi exe; do
-      "$jdk/bin/jpackage" --type "$t" "${common[@]}" --win-menu --win-menu-group Meshtastic --win-shortcut --win-dir-chooser \
-        --win-upgrade-uuid 4974EA87-98AA-470E-B590-0BD5CF9FAE8E
+      "$jdk/bin/jpackage" --type "$t" "${common[@]}" --win-menu --win-menu-group MANTIS --win-shortcut --win-dir-chooser \
+        --win-upgrade-uuid 76EC556B-A36F-4BDD-AAEA-BF39B418F45B
     done
     cp "$work"/dist/*.msi "$work"/dist/*.exe "$out/"
     ;;

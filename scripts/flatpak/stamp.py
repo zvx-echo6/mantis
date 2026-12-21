@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Point a checkout of flathub/org.meshtastic.MeshtasticDesktop at one Meshtastic-Android commit.
+"""Point a checkout of com.echo6.mantis.desktop at one Meshtastic-Android commit.
 
 Usage: stamp.py <flathub checkout> <sources dir> <git url> <commit> <tag or ""> <label> <version code>
 
@@ -16,7 +16,7 @@ import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MANIFEST = "org.meshtastic.MeshtasticDesktop.yaml"
+MANIFEST = "com.echo6.mantis.desktop.yaml"
 MODULE = "meshtastic-desktop.yaml"
 INCLUDE = f"  - {MODULE}\n"
 INLINE = re.compile(r"^  - name: meshtastic-desktop\n(?:(?:    .*| *|#.*)\n)*\Z", re.MULTILINE)

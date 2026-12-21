@@ -80,7 +80,7 @@ object DesktopRuntimeBindings {
         }
         installApiDefaults(
             json,
-            userAgent = "Meshtastic-Desktop/${DesktopBuildConfig.VERSION_NAME}",
+            userAgent = "MANTIS/${DesktopBuildConfig.VERSION_NAME}",
             logRequests = DesktopBuildConfig.IS_DEBUG,
         )
     }

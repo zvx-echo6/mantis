@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-METAINFO = REPO_ROOT / "desktopApp/packaging/linux/org.meshtastic.MeshtasticDesktop.metainfo.xml"
+METAINFO = REPO_ROOT / "desktopApp/packaging/linux/com.echo6.mantis.desktop.metainfo.xml"
 CONFIG = REPO_ROOT / "config.properties"
 TARGET = REPO_ROOT / "fastlane/metadata/android/en-US/changelogs/default.txt"
 RELEASES_URL = "https://github.com/meshtastic/Meshtastic-Android/releases"

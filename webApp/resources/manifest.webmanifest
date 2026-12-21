@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Meshtastic",
-  "short_name": "Meshtastic",
-  "description": "Connect to Meshtastic radios over Bluetooth or USB, and message across the mesh.",
+  "name": "MANTIS",
+  "short_name": "MANTIS",
+  "description": "Connect to compatible radios over Bluetooth or USB, and message across the mesh.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,6 +10,6 @@
   "theme_color": "#F5F6FA",
   "icons": [
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
   ]
 }

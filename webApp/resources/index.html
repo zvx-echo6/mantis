@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <title>Meshtastic</title>
+    <title>MANTIS</title>
     <!-- The one import map: the Toolchain's npm packages plus the scripts in lib/ (scripts/merge-web-import-map.py adds
          webApp/import-map.json after the build). -->
     <script src="import-map-loader.js"></script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-    <link rel="apple-touch-icon" href="icon-512.png">
+    <link rel="apple-touch-icon" href="icon-1024.png">
     <meta name="theme-color" content="#F5F6FA" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1A1B26" media="(prefers-color-scheme: dark)">
     <!-- No <script src="skiko.js">: redundant for Kotlin/Wasm targets since Compose Multiplatform 1.7 (skiko's
@@ -99,13 +99,13 @@
 <body>
 <div id="webApp"></div>
 <!-- Removed by the app once Compose draws its first frame. -->
-<div id="loading" role="progressbar" aria-label="Loading Meshtastic"><div class="spinner"></div></div>
+<div id="loading" role="progressbar" aria-label="Loading MANTIS"><div class="spinner"></div></div>
 <div id="unsupported" hidden>
-    <h1>Meshtastic Web can't run here</h1>
+    <h1>MANTIS can't run here</h1>
     <p id="unsupported-reason"></p>
 </div>
 <noscript>
-    <p style="text-align: center; padding: 24px;">Meshtastic Web needs JavaScript. Turn it on for this site and reload.</p>
+    <p style="text-align: center; padding: 24px;">MANTIS needs JavaScript. Turn it on for this site and reload.</p>
 </noscript>
 <script>
     (function () {

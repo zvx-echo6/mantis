@@ -95,7 +95,9 @@ plugins:
     outputFile: src/main/resources/aboutlibraries.json
     configDir: config/aboutlibraries
     repositories: [https://repo.maven.apache.org/maven2, https://dl.google.com/dl/android/maven2, https://jitpack.io]
-  desktop-build-config: enabled
+  desktop-build-config:
+    enabled: true
+    applicationId: com.echo6.mantis.desktop
   # `./kotlin do flatpakSources -m desktopApp`, run by scripts/flatpak/generate.sh for the Flathub build.
   flatpak-sources:
     enabled: true

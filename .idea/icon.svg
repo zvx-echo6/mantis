@@ -1,16 +1,9 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="512" height="512" viewBox="0 0 512 512" xml:space="preserve">
-<desc>Created with Fabric.js 4.6.0</desc>
-<defs>
-</defs>
-<g transform="matrix(1 0 0 1 256 256)" id="xYQ9Gk9Jwpgj_HMOXB3F_"  >
-<path style="stroke: rgb(213,130,139); stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(103,234,148); fill-rule: nonzero; opacity: 1;" vector-effect="non-scaling-stroke"  transform=" translate(-256, -256)" d="M 0 0 L 512 0 L 512 512 L 0 512 z" stroke-linecap="round" />
-</g>
-<g transform="matrix(1.79 0 0 1.79 313.74 258.36)" id="1xBsk2n9FZp60Rz1O-ceJ"  >
-<path style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: round; stroke-miterlimit: 2; fill: rgb(44,45,60); fill-rule: evenodd; opacity: 1;" vector-effect="non-scaling-stroke"  transform=" translate(-250.97, -362.41)" d="M 250.908 330.267 L 193.126 415.005 L 180.938 406.694 L 244.802 313.037 C 246.174 311.024 248.453 309.819 250.889 309.816 C 253.326 309.814 255.606 311.015 256.982 313.026 L 320.994 406.536 L 308.821 414.869 L 250.908 330.267 Z" stroke-linecap="round" />
-</g>
-<g transform="matrix(1.81 0 0 1.81 145 256.15)" id="KxN7E9YpbyPgz0S4z4Cl6"  >
-<path style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: round; stroke-miterlimit: 2; fill: rgb(44,45,60); fill-rule: evenodd; opacity: 1;" vector-effect="non-scaling-stroke"  transform=" translate(-115.14, -528.06)" d="M 87.642 581.398 L 154.757 482.977 L 142.638 474.713 L 75.523 573.134 L 87.642 581.398 Z" stroke-linecap="round" />
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">
+<title>MANTIS</title>
+<defs><linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="625" y1="492" x2="502" y2="958"><stop offset="0" stop-color="#086e41"/><stop offset="0.2" stop-color="#159e5b"/><stop offset="0.48" stop-color="#22bc6b"/><stop offset="1" stop-color="#29cd72"/></linearGradient><linearGradient id="emerald" gradientUnits="userSpaceOnUse" x1="628" y1="494" x2="822" y2="856"><stop offset="0" stop-color="#036640"/><stop offset="0.3" stop-color="#038054"/><stop offset="1" stop-color="#027b52"/></linearGradient><linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="315" y1="292" x2="390" y2="413"><stop offset="0" stop-color="#52fa92"/><stop offset="1" stop-color="#25ce78"/></linearGradient></defs>
+<path d="M151 155 Q171 106 225 117 M175 169 Q190 136 222 143" fill="none" stroke="#65ffa0" stroke-width="5" stroke-linecap="round"/><circle cx="216" cy="175" r="9" fill="#65ffa0"/><path d="M214 176 L219 172 L320 285 L310 294 Z" fill="#68fda1" /><path d="M312 298 L324 291 L407 419 L384 420 Z" fill="url(#stem)" /><g transform="translate(1254 0) scale(-1 1)"><path d="M151 155 Q171 106 225 117 M175 169 Q190 136 222 143" fill="none" stroke="#65ffa0" stroke-width="5" stroke-linecap="round"/><circle cx="216" cy="175" r="9" fill="#65ffa0"/><path d="M214 176 L219 172 L320 285 L310 294 Z" fill="#68fda1" /><path d="M312 298 L324 291 L407 419 L384 420 Z" fill="url(#stem)" /></g>
+<path d="M224 377 L381 412 Q390 413 401 411 L598 383 Q627 378 656 383 L853 411 Q864 413 873 412 L1030 377 L1163 490 L999 749 L941 821 C843 915 691 1065 628 1114 C552 1055 413 916 313 822 L255 749 L91 490 Z" fill="url(#jade)" />
+<path d="M628 387 L853 417 L1028 378 L1163 490 L999 749 L941 821 C843 915 691 1065 628 1114 Z" fill="url(#emerald)" />
+<path d="M224 377 Q218 377 211 379 L151 391 Q141 393 134 403 L86 471 Q78 481 83 494 L131 620 Q134 629 142 636 L255 749 C303 747 376 661 386 613 Q390 593 342 515 Q308 447 224 377 Z" fill="#025642" /><path d="M224 377 Q218 377 211 379 L151 391 Q141 393 134 403 L86 471 Q80 479 82 491 C190 556 244 544 342 515 Q308 447 224 377 Z" fill="#69faa8" /><g transform="translate(1254 0) scale(-1 1)"><path d="M224 377 Q218 377 211 379 L151 391 Q141 393 134 403 L86 471 Q78 481 83 494 L131 620 Q134 629 142 636 L255 749 C303 747 376 661 386 613 Q390 593 342 515 Q308 447 224 377 Z" fill="#025642" /><path d="M224 377 Q218 377 211 379 L151 391 Q141 393 134 403 L86 471 Q80 479 82 491 C190 556 244 544 342 515 Q308 447 224 377 Z" fill="#69faa8" /></g>
+<path d="M224 377 L381 412 Q390 413 401 411 L598 383 Q627 378 656 383 L853 411 Q864 413 873 412 L1030 377 C932 440 842 503 759 500 Q627 491 495 500 C412 503 322 440 224 377 Z" fill="#3fe486" />
 </svg>

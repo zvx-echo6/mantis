@@ -89,4 +89,4 @@ plugins:
     enabled: true
     packageName: org.meshtastic.web
     objectName: WebBuildConfig
-    applicationId: org.meshtastic.MeshtasticWeb
+    applicationId: com.echo6.mantis.web

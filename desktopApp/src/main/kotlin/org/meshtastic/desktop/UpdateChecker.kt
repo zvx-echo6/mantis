@@ -56,8 +56,8 @@ class UpdateChecker(private val httpClient: HttpClient) {
 
     companion object {
         private const val LATEST_RELEASE_URL =
-            "https://api.github.com/repos/meshtastic/Meshtastic-Android/releases/latest"
-        private const val RELEASES_PAGE_URL = "https://github.com/meshtastic/Meshtastic-Android/releases"
+            "https://api.github.com/repos/zvx-echo6/mantis/releases/latest"
+        private const val RELEASES_PAGE_URL = "https://github.com/zvx-echo6/mantis/releases"
 
         private val VERSION_REGEX = Regex("""(\d+)\.(\d+)\.(\d+)""")
 
