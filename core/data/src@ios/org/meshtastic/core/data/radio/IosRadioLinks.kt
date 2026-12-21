@@ -27,7 +27,9 @@ import org.meshtastic.core.ble.BluetoothRepository
 import org.meshtastic.core.ble.iosRadioPeripheral
 import org.meshtastic.core.common.BuildConfigProvider
 import org.meshtastic.core.common.state.HiddenFeaturesUnlock
+import org.meshtastic.core.model.DeviceAddress
 import org.meshtastic.core.model.DeviceType
+import org.meshtastic.core.model.InterfaceId
 import org.meshtastic.core.network.repository.NetworkRepository
 import org.meshtastic.core.repository.RadioLink
 import org.meshtastic.core.repository.RadioLinks
@@ -41,13 +43,22 @@ class IosRadioLinks(
     buildConfigProvider: BuildConfigProvider,
     hiddenFeaturesUnlock: HiddenFeaturesUnlock,
     private val networkRepository: NetworkRepository,
-    bluetoothRepository: BluetoothRepository,
+    private val bluetoothRepository: BluetoothRepository,
     pipeline: RadioSessionPipeline,
 ) : BaseRadioLinks(bluetoothRepository, pipeline) {
     override val supportedDeviceTypes: List<DeviceType> = listOf(DeviceType.BLE, DeviceType.TCP)
     override val mockTransportEnabled: StateFlow<Boolean> =
         if (buildConfigProvider.isDebug) MutableStateFlow(true) else hiddenFeaturesUnlock.unlocked
     override val isReplayTransportAvailable: Boolean = false
+
+    override val isSerialSupported: Boolean = false
+
+    override fun isAddressValid(address: String?): Boolean {
+        if (!super.isAddressValid(address)) return false
+        val device = DeviceAddress.parse(address) ?: return false
+        // Restoring Android preferences can bring a MAC address. CoreBluetooth can only resolve its own UUIDs.
+        return device.interfaceId != InterfaceId.BLUETOOTH || bluetoothRepository.isValid(device.identity)
+    }
 
     override fun openBle(address: String, scope: CoroutineScope): RadioLink {
         // Resolve the CoreBluetooth identifier only once Bluetooth is powered on. If the
