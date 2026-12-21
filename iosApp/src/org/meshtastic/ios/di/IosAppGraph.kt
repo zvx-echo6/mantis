@@ -70,7 +70,8 @@ object IosPlatformBindings {
     fun buildConfig(): BuildConfigProvider = object : BuildConfigProvider {
         private val info = NSBundle.mainBundle
         override val applicationId = IosBuildConfig.APPLICATION_ID
-        override val versionCode = IosBuildConfig.VERSION_CODE
+        override val versionCode =
+            (info.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toIntOrNull() ?: IosBuildConfig.VERSION_CODE
         override val versionName =
             info.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: IosBuildConfig.VERSION_NAME
         override val isDebug = info.objectForInfoDictionaryKey("MantisConfiguration") == "Debug"
