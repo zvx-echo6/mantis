@@ -2,8 +2,19 @@ name: MANTIS iOS validation
 
 on:
   workflow_dispatch:
+    inputs:
+      check:
+        description: Rebuild every target or repeat a single check
+        type: choice
+        required: true
+        default: all
+        options: [all, kotlin, simulator, device]
   push:
-    branches: [dev, 'feature/**']
+    branches: [dev]
+    paths-ignore:
+      - '**/*.md'
+      - '.github/workflows/upstream-sync.yml'
+      - 'scripts/ios/sync-upstream.sh'
   pull_request:
     branches: [dev, main]
   workflow_call:
@@ -29,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [kotlin, simulator, device]
+        check: ${{ fromJSON(inputs.check == 'device' && '["device"]' || inputs.check == 'simulator' && '["simulator"]' || inputs.check == 'kotlin' && '["kotlin"]' || '["kotlin","simulator","device"]') }}
     env:
       KOTLIN_CLI_JAVA_OPTIONS: -Xmx4608m -XX:ActiveProcessorCount=2
       KOTLIN_CLI_NO_WELCOME_BANNER: 'true'
@@ -39,6 +50,11 @@ jobs:
           ref: ${{ inputs.candidate || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Type check Apple delivery and test profile checks without credentials
+        if: matrix.check == 'kotlin'
+        run: |
+          python3 -B scripts/ios/test_signing.py
+          xcrun swiftc -typecheck scripts/ios/check-apple-build.swift
       - name: Compile or exercise the iPhone application
         run: scripts/ios/validate.sh "${{ matrix.check }}"
       - name: Retain only the simulated radio screenshots

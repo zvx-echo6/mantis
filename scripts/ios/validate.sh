@@ -52,7 +52,6 @@ if [[ "$mode" == device ]]; then
 fi
 
 ./kotlin task :iosApp:preBuildIosAppIosSimulatorArm64Debug
-./kotlin task :navigation:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug
 device=$(xcrun simctl list devices available --json | python3 -c '
 import json, re, sys
 devices=json.load(sys.stdin)["devices"]
@@ -71,8 +70,18 @@ sim=(-destination "platform=iOS Simulator,id=$device" -sdk iphonesimulator)
 xcodebuild "${common[@]}" "${sim[@]}" build-for-testing
 app="$derived/Build/Products/Debug-iphonesimulator/MANTIS.app"
 scripts/ios/verify-bundle.sh "$app" IOSSIMULATOR
-xcodebuild "${common[@]}" "${sim[@]}" -resultBundlePath "$result" \
-  -parallel-testing-enabled NO -only-testing:MantisUITests test-without-building
+if ! xcodebuild "${common[@]}" "${sim[@]}" -resultBundlePath "$result" \
+  -parallel-testing-enabled NO -only-testing:MantisUITests test-without-building; then
+  # Keep the crash context for the empty simulator without exporting the full test logs.
+  xcrun simctl spawn "$device" log show --last 3m --style compact \
+    --predicate 'process == "MANTIS" AND (eventMessage CONTAINS "Exception" OR eventMessage CONTAINS "kfun:")' \
+    | tail -70 | cut -c1-400 || true
+  exit 1
+fi
 # Export just our three named demo screenshots. No logs, result bundles or app binaries leave this runner.
 xcrun xcresulttool export attachments --path "$result" --output-path "$root/attachments"
 python3 scripts/ios/demo-screenshots.py "$root/attachments" "$root/demo-screenshots"
+
+# Exercise Kotlin/Native after checking that the shared shell starts and responds to input.
+./kotlin task :navigation:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug \
+  :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug
