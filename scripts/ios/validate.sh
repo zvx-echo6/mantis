@@ -3,7 +3,7 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
-mode=${1:?Use kotlin, simulator, native-tests, or device}
+mode=${1:?Use kotlin, simulator, native-tests, native-radio, native-app or device}
 root=${RUNNER_TEMP:-"$PWD/build/validation"}
 mkdir -p "$root"
 project=iosApp/module.xcodeproj
@@ -29,10 +29,34 @@ case "$mode" in
     ./kotlin task :iosApp:check@aboutlibraries
     exit 0
     ;;
-  native-tests)
+  native-tests|native-radio|native-app)
     test "$(uname -m)" = arm64
-    ./kotlin task :navigation:testIosSimulatorArm64Debug :ble:testIosSimulatorArm64Debug :network:testIosSimulatorArm64Debug :connections:testIosSimulatorArm64Debug \
-      :database:testIosSimulatorArm64Debug :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug :service:testIosSimulatorArm64Debug
+    radio=(ble network connections service)
+    app=(navigation database map settings)
+    case "$mode" in
+      native-radio) suites=("${radio[@]}") ;;
+      native-app) suites=("${app[@]}") ;;
+      native-tests) suites=("${radio[@]}" "${app[@]}") ;;
+    esac
+    tasks=()
+    for suite in "${suites[@]}"; do
+      tasks+=(":$suite:testIosSimulatorArm64Debug")
+    done
+    if [[ "$mode" == native-tests ]]; then
+      # Full validation shares a task graph and runs the suites in parallel.
+      ./kotlin task "${tasks[@]}"
+    else
+      # A diagnostic rerun must report every failing module even if the first binary exits early.
+      status=0
+      for task in "${tasks[@]}"; do
+        echo "Running $task"
+        if ! ./kotlin task "$task"; then
+          echo "::error::Failed $task" >&2
+          status=1
+        fi
+      done
+      exit "$status"
+    fi
     exit 0
     ;;
   simulator|device) ;;
