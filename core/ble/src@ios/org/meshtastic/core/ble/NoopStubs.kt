@@ -39,4 +39,5 @@ internal actual fun createPeripheral(address: String, builderAction: PeripheralB
 /** Kable resolves the UUID against the same manager used for scanning and state restoration. */
 fun iosRadioPeripheral(address: String): Peripheral = createPeripheral(address) {}
 
-internal actual fun Peripheral.negotiatedMaxWriteLength(atConnect: Int?): Int? = null
+// Kable reads CoreBluetooth's maximum payload for writes without response after a successful connect.
+internal actual fun Peripheral.negotiatedMaxWriteLength(atConnect: Int?): Int? = atConnect?.takeIf { it > 0 }

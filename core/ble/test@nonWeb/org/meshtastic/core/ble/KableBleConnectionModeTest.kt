@@ -39,7 +39,7 @@ import kotlin.test.assertSame
 
 /** A peripheral that is connected from the start. */
 @OptIn(ExperimentalKableApi::class)
-private class ConnectedPeripheral : Peripheral {
+internal class ConnectedPeripheral : Peripheral {
     override val scope = CoroutineScope(Job())
     override val state = MutableStateFlow<State>(State.Connected(scope))
     override val identifier: Identifier
