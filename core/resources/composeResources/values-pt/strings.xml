@@ -672,7 +672,7 @@
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">Notificações de alerta</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_low_battery_notifications">Notificação de bateria fraca</string>
     <string name="meshtastic_low_battery_temporary_remote_notifications">Notificações de bateria fraca (nodes favoritos)</string>
     <string name="meshtastic_new_nodes_notifications">Notificações de novos nodes</string>

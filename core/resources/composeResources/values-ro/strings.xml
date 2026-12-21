@@ -514,7 +514,7 @@
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">Notificări alerte</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_broadcast_notifications">Notificări mesaje difuzate</string>
     <string name="meshtastic_low_battery_notifications">Notificări pentru baterii descărcate</string>
     <string name="meshtastic_low_battery_temporary_remote_notifications">Notificări pentru baterii descărcate (noduri favorite)</string>

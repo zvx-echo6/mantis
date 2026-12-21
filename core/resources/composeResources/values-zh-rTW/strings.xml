@@ -772,7 +772,7 @@ You can find detailed instructions and documentation on the official Meshtastic 
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">警告信息</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_broadcast_notifications">廣播訊息通知</string>
     <string name="meshtastic_low_battery_notifications">低電量通知</string>
     <string name="meshtastic_low_battery_temporary_remote_notifications">低電量通知(收藏節點)</string>

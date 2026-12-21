@@ -811,7 +811,7 @@
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">Warnmeldungen</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_broadcast_notifications">Benachrichtigung allgemeine Nachrichten</string>
     <string name="meshtastic_low_battery_notifications">Benachrichtigung leerer Akku</string>
     <string name="meshtastic_low_battery_temporary_remote_notifications">Akkustands Warnung (für Favoriten)</string>

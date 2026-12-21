@@ -114,8 +114,7 @@ import org.meshtastic.core.resources.back
 import org.meshtastic.core.resources.cancel
 import org.meshtastic.core.resources.connect
 import org.meshtastic.core.resources.hide_password
-import org.meshtastic.core.resources.img_mpwrd_logo
-import org.meshtastic.core.resources.mpwrd_os
+import org.meshtastic.core.resources.img_mantis
 import org.meshtastic.core.resources.password
 import org.meshtastic.core.resources.retry
 import org.meshtastic.core.resources.show_password
@@ -1111,7 +1110,7 @@ internal fun NetworkRow(network: WifiNetwork, isSelected: Boolean, onClick: () -
 // mPWRD-OS disclaimer banner
 // ---------------------------------------------------------------------------
 
-private const val MPWRD_LOGO_SIZE_DP = 40
+private const val APP_LOGO_SIZE_DP = 40
 
 /** Branded disclaimer banner shown at the top of the provisioning screen. */
 @Composable
@@ -1126,9 +1125,9 @@ internal fun MpwrdDisclaimerBanner() {
             verticalAlignment = Alignment.Top,
         ) {
             Image(
-                painter = painterResource(Res.drawable.img_mpwrd_logo),
-                contentDescription = stringResource(Res.string.mpwrd_os),
-                modifier = Modifier.size(MPWRD_LOGO_SIZE_DP.dp).clip(RoundedCornerShape(8.dp)),
+                painter = painterResource(Res.drawable.img_mantis),
+                contentDescription = null,
+                modifier = Modifier.size(APP_LOGO_SIZE_DP.dp).clip(RoundedCornerShape(8.dp)),
             )
             AutoLinkText(
                 text = stringResource(Res.string.wifi_provision_mpwrd_disclaimer),

@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import kotlinx.datetime.LocalDate
@@ -30,21 +29,19 @@ import kotlinx.datetime.parseOrNull
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.vectorResource
 import org.meshtastic.core.model.EventFirmwareEdition
 import org.meshtastic.core.model.EventFirmwareLink
 import org.meshtastic.core.resources.Res
-import org.meshtastic.core.resources.ic_meshtastic
 import org.meshtastic.core.resources.img_event_defcon
 import org.meshtastic.core.resources.img_event_hamvention
+import org.meshtastic.core.resources.img_mantis
 import kotlin.time.Clock
 
 /**
  * Provides the active [EventFirmwareEdition] (if any) to the composition tree. When a connected device reports an event
  * firmware edition, this local is populated at the app root so consumers can pick it up without per-screen wiring: the
  * Connections screen surfaces the edition itself, and [LocalEventTheme][org.meshtastic.core.ui.theme.LocalEventTheme]
- * derives the ambient theme from it. The app-bar logo is deliberately *not* one of those consumers — the Meshtastic
- * identity stays in place regardless of the firmware running on the device.
+ * derives the ambient theme from it. The MANTIS app bar keeps its identity regardless of the firmware on the device.
  */
 @Suppress("CompositionLocalAllowlist")
 val LocalEventBranding = compositionLocalOf<EventFirmwareEdition?> { null }
@@ -94,7 +91,7 @@ fun EventFirmwareEdition.safeLinks(): List<EventFirmwareLink> = links.mapNotNull
 
 /**
  * Event branding icon: loads the hosted [EventFirmwareEdition.iconUrl] when present *and* safe to fetch, falling back
- * to the bundled per-edition drawable ([eventIconFor]), and finally the Meshtastic logo. The fallback painter also
+ * to the bundled per-edition drawable ([eventIconFor]), and finally the MANTIS logo. The fallback painter also
  * backs Coil's loading/error states so there is never an empty slot.
  */
 @Composable
@@ -104,8 +101,7 @@ fun EventBrandingIcon(
     contentDescription: String? = edition.displayName,
 ) {
     val bundled = eventIconFor(edition.edition)
-    val fallback =
-        bundled?.let { painterResource(it) } ?: rememberVectorPainter(vectorResource(Res.drawable.ic_meshtastic))
+    val fallback = painterResource(bundled ?: Res.drawable.img_mantis)
     val url = safeBrandUrlOrNull(edition.iconUrl)
     if (url.isNullOrBlank()) {
         Image(

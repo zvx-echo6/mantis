@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.meshtastic.core.model.Node
 import org.meshtastic.core.resources.Res
-import org.meshtastic.core.resources.ic_meshtastic
+import org.meshtastic.core.resources.ic_mantis
 import org.meshtastic.core.resources.navigate_back
 import org.meshtastic.core.ui.icon.ArrowBack
 import org.meshtastic.core.ui.icon.MeshtasticIcons
@@ -108,9 +108,9 @@ fun MainAppBar(
                     }
                 }
             } else {
-                // The Meshtastic logo is never swapped for event branding — the app's identity stays put. Event
+                // MANTIS keeps its app mark when a radio reports an event edition. Event
                 // firmware is surfaced on the Connections screen instead (EventFirmwareCard).
-                { Icon(imageVector = vectorResource(Res.drawable.ic_meshtastic), contentDescription = null) }
+                { Icon(imageVector = vectorResource(Res.drawable.ic_mantis), contentDescription = null) }
             },
             actions = {
                 TopBarActions(

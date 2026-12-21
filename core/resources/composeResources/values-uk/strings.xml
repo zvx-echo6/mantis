@@ -1525,7 +1525,7 @@
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">Сповіщення про тривоги</string>
     <string name="meshtastic_alerts_notifications_description">Критичні сповіщення, надіслані вузлами в mesh-мережі.</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_broadcast_notifications">Сповіщення загального каналу</string>
     <string name="meshtastic_broadcast_notifications_description">Повідомлення, надіслані у ваші канали.</string>
     <string name="meshtastic_client_notifications">Сповіщення радіопристрою</string>

@@ -132,7 +132,7 @@
     <string name="mesh_beacon_target_channel_index">Canal</string>
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_service_notifications">Notificacions de servei</string>
     <!-- MESSAGE -->
     <string name="message">Missatge</string>

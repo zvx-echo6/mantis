@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (c) 2025 Meshtastic LLC
+
+     This program is free software: you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+     the Free Software Foundation, either version 3 of the License, or
+     (at your option) any later version.
+
+     This program is distributed in the hope that it will be useful,
+     but WITHOUT ANY WARRANTY; without even the implied warranty of
+     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+     GNU General Public License for more details.
+
+     You should have received a copy of the GNU General Public License
+     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="1254" android:viewportHeight="1254">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:pathData="M151 155 Q171 106 225 117 M175 169 Q190 136 222 143"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M199 175 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M214 176 L219 172 L320 285 L310 294 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M312 298 L324 291 L407 419 L384 420 Z"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="29" android:strokeLineCap="round" android:pathData="M216 175 L317 291 L393 418"/>
+  <group android:translateX="1254" android:scaleX="-1">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="24" android:strokeLineCap="round" android:pathData="M151 155 Q171 106 225 117 M175 169 Q190 136 222 143"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M199 175 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M214 176 L219 172 L320 285 L310 294 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M312 298 L324 291 L407 419 L384 420 Z"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="29" android:strokeLineCap="round" android:pathData="M216 175 L317 291 L393 418"/>
+  </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M224 377 L382 412 L627 380 L872 412 L1030 377 Q866 497 788 498 L627 494 L466 498 Q388 498 224 377 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M182 388 L141 397 L82 484 L131 620 L237 726 Q378 636 325 532 Q283 451 182 388Z"/>
+  <group android:translateX="1254" android:scaleX="-1">
+    <path android:fillColor="#FFFFFF" android:pathData="M182 388 L141 397 L82 484 L131 620 L237 726 Q378 636 325 532 Q283 451 182 388Z"/>
+  </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M404 536 Q627 555 850 536 Q792 655 962 765 L628 1114 L292 765 Q462 655 404 536Z"/>
+</vector>

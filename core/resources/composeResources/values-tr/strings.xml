@@ -287,7 +287,7 @@
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">Uyarı bildirimleri</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_low_battery_notifications">Düşük pil bildirimleri</string>
     <string name="meshtastic_low_battery_temporary_remote_notifications">Düşük pil bildirimleri (favori düğümler)</string>
     <string name="meshtastic_new_nodes_notifications">Yeni düğüm bildirimleri</string>

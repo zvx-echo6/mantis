@@ -1439,7 +1439,7 @@
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">アラート通知</string>
     <string name="meshtastic_alerts_notifications_description">メッシュ上のノードから送られる重要なアラート。</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_broadcast_notifications">ブロードキャストメッセージの通知</string>
     <string name="meshtastic_broadcast_notifications_description">あなたのチャンネルに送られたメッセージ。</string>
     <string name="meshtastic_client_notifications">無線機の通知</string>

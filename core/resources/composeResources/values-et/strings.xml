@@ -968,7 +968,7 @@
     <!-- MESHTASTIC -->
     <string name="meshtastic">Kärgvõrgustik</string>
     <string name="meshtastic_alerts_notifications">Märguteated</string>
-    <string name="meshtastic_app_name">Kärgvõrgustik</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_broadcast_notifications">Ringhäälingusõnumi teated</string>
     <string name="meshtastic_low_battery_notifications">Madala akupinge hoiatus</string>
     <string name="meshtastic_low_battery_temporary_remote_notifications">Madala akupinge teated (lemmik sõlmed)</string>

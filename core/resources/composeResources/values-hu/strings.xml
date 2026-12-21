@@ -388,7 +388,7 @@
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
     <string name="meshtastic_alerts_notifications">Riasztási értesítések</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_broadcast_notifications">Sugárzott üzenet értesítések</string>
     <string name="meshtastic_low_battery_notifications">Alacsony töltöttség értesítések</string>
     <string name="meshtastic_low_battery_temporary_remote_notifications">Alacsony töltöttségű értesítések (kedvenc csomópontok)</string>

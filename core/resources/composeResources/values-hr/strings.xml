@@ -140,7 +140,7 @@
     <string name="mesh_beacon_target_default">Zadano</string>
     <!-- MESHTASTIC -->
     <string name="meshtastic">Meshtastic</string>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <string name="meshtastic_app_name">MANTIS</string>
     <string name="meshtastic_service_notifications">Servisne obavijesti</string>
     <!-- MESSAGE -->
     <string name="message">Poruka</string>

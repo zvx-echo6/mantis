@@ -16,11 +16,13 @@
  */
 package org.meshtastic.feature.intro
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -33,14 +35,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.meshtastic.core.resources.Res
 import org.meshtastic.core.resources.communicate_off_the_grid
 import org.meshtastic.core.resources.create_your_own_networks
 import org.meshtastic.core.resources.easily_set_up_private_mesh_networks
 import org.meshtastic.core.resources.get_started
+import org.meshtastic.core.resources.img_mantis
 import org.meshtastic.core.resources.intro_welcome
-import org.meshtastic.core.resources.meshtastic
+import org.meshtastic.core.resources.meshtastic_app_name
 import org.meshtastic.core.resources.share_your_location_in_real_time
 import org.meshtastic.core.resources.stay_connected_anywhere
 import org.meshtastic.core.resources.track_and_share_locations
@@ -91,13 +95,18 @@ internal fun WelcomeScreen(onGetStarted: () -> Unit) {
             Modifier.fillMaxSize().padding(innerPadding).padding(16.dp).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Image(
+                painter = painterResource(Res.drawable.img_mantis),
+                contentDescription = null,
+                modifier = Modifier.size(80.dp),
+            )
             Text(
                 text = stringResource(Res.string.intro_welcome),
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = stringResource(Res.string.meshtastic),
+                text = stringResource(Res.string.meshtastic_app_name),
                 style = MaterialTheme.typography.headlineLargeEmphasized,
                 textAlign = TextAlign.Center,
             )
