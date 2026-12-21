@@ -66,11 +66,33 @@ final class NavigationTests: XCTestCase {
             if about.exists && about.isHittable { break }
             app.swipeUp()
         }
-        XCTAssertTrue(about.exists && about.isHittable, "Cannot reach Settings → About")
+        // A Compose list can still be coasting after XCTest reports the button as hittable.
+        XCTAssertTrue(waitForStationaryRow(about), "Cannot reach a stationary Settings → About button")
         about.tap()
         let expansion = NSPredicate(format: "label CONTAINS %@", "Meshtastic Android Now Tolerates iOS, Somehow")
-        XCTAssertTrue(app.descendants(matching: .any).matching(expansion).firstMatch.waitForExistence(timeout: 20))
-        capture("MANTIS-About", app)
+        let found = app.descendants(matching: .any).matching(expansion).firstMatch.waitForExistence(timeout: 20)
+        // Retain the screen we actually reached if the accessibility assertion fails.
+        if app.state == .runningForeground { capture("MANTIS-About", app) }
+        XCTAssertTrue(found, "Missing the MANTIS expansion after opening Settings → About")
+    }
+
+    @MainActor
+    private func waitForStationaryRow(_ row: XCUIElement) -> Bool {
+        var previous: CGRect?
+        var stableSamples = 0
+        for _ in 0..<12 {
+            if row.exists && row.isHittable {
+                let current = row.frame.integral
+                stableSamples = !current.isEmpty && current == previous ? stableSamples + 1 : 0
+                if stableSamples >= 2 { return true }
+                previous = current
+            } else {
+                previous = nil
+                stableSamples = 0
+            }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        }
+        return false
     }
 
     @MainActor
