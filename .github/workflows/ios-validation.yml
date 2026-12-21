@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       check:
-        description: Rebuild all targets, rerun one check, or isolate native simulator tests
+        description: Check the iOS app, isolate native tests or archive an unsigned Release
         type: choice
         required: true
         default: all
-        options: [all, kotlin, simulator, device, native]
+        options: [all, kotlin, simulator, device, native, release]
   push:
     branches: [dev]
     paths-ignore:
@@ -40,7 +40,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON(inputs.check == 'native' && '["native-radio","native-app"]' || inputs.check == 'device' && '["device"]' || inputs.check == 'simulator' && '["simulator"]' || inputs.check == 'kotlin' && '["kotlin"]' || '["kotlin","simulator","device"]') }}
+        check: >-
+          ${{ fromJSON(inputs.check == 'native' && '["native-radio","native-app"]' ||
+          inputs.check == 'release' && '["release"]' ||
+          inputs.check == 'device' && '["device"]' ||
+          inputs.check == 'simulator' && '["simulator"]' ||
+          inputs.check == 'kotlin' && '["kotlin"]' ||
+          '["kotlin","simulator","device"]') }}
     env:
       KOTLIN_CLI_JAVA_OPTIONS: -Xmx4608m -XX:ActiveProcessorCount=2
       KOTLIN_CLI_NO_WELCOME_BANNER: 'true'

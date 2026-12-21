@@ -3,7 +3,7 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
-mode=${1:?Use kotlin, simulator, native-tests, native-radio, native-app or device}
+mode=${1:?Use kotlin, simulator, native-tests, native-radio, native-app, device or release}
 root=${RUNNER_TEMP:-"$PWD/build/validation"}
 mkdir -p "$root"
 project=iosApp/module.xcodeproj
@@ -59,7 +59,7 @@ case "$mode" in
     fi
     exit 0
     ;;
-  simulator|device) ;;
+  simulator|device|release) ;;
   *) echo "Unknown validation mode" >&2; exit 2 ;;
 esac
 
@@ -70,13 +70,24 @@ plutil -lint iosApp/src/Info.plist iosApp/src/PrivacyInfo.xcprivacy "$project/pr
 xcodebuild -list -project "$project" -disableAutomaticPackageResolution > "$root/xcode-targets-$mode"
 grep -Eq '^[[:space:]]+MANTIS[[:space:]]*$' "$root/xcode-targets-$mode"
 grep -Eq '^[[:space:]]+MantisUITests[[:space:]]*$' "$root/xcode-targets-$mode"
-common=(-project "$project" -scheme "$scheme" -configuration Debug -derivedDataPath "$derived")
-if [[ "$mode" == device ]]; then
-  ./kotlin task :iosApp:preBuildIosAppIosArm64Debug
+configuration=Debug
+if [[ "$mode" == release ]]; then configuration=Release; fi
+common=(-project "$project" -scheme "$scheme" -configuration "$configuration" -derivedDataPath "$derived")
+if [[ "$mode" == device || "$mode" == release ]]; then
+  ./kotlin task ":iosApp:preBuildIosAppIosArm64$configuration"
+  if [[ "$mode" == release ]]; then
+    # Exercise the same scheme and archive as TestFlight without an identity, profile or upload.
+    archive="$root/MANTIS-unsigned.xcarchive"
+    action=(-archivePath "$archive" archive)
+    app="$archive/Products/Applications/MANTIS.app"
+  else
+    action=(build)
+    app="$derived/Build/Products/Debug-iphoneos/MANTIS.app"
+  fi
   xcodebuild "${common[@]}" -sdk iphoneos -destination 'generic/platform=iOS' \
-    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
-  app="$derived/Build/Products/Debug-iphoneos/MANTIS.app"
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= "${action[@]}"
   scripts/ios/verify-bundle.sh "$app" IOS
+  test "$(plutil -extract MantisConfiguration raw -o - "$app/Info.plist")" = "$configuration"
   test ! -e "$app/embedded.mobileprovision"
   if codesign -dv "$app" 2>/dev/null; then
     echo 'The unsigned device job produced a signed app' >&2
