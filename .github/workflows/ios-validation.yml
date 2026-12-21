@@ -56,9 +56,10 @@ jobs:
           python3 -B scripts/ios/test_signing.py
           xcrun swiftc -typecheck scripts/ios/check-apple-build.swift
       - name: Compile or exercise the iPhone application
+        id: app
         run: scripts/ios/validate.sh "${{ matrix.check }}"
       - name: Retain only the simulated radio screenshots
-        if: matrix.check == 'simulator'
+        if: "!cancelled() && matrix.check == 'simulator' && steps.app.outputs.screenshots == 'verified'"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: MANTIS-demo-${{ github.run_id }}-${{ github.run_attempt }}

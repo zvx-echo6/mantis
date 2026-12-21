@@ -82,6 +82,8 @@ fi
 xcrun xcresulttool export attachments --path "$result" --output-path "$root/attachments"
 python3 scripts/ios/demo-screenshots.py "$root/attachments" "$root/demo-screenshots"
 
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then echo 'screenshots=verified' >> "$GITHUB_OUTPUT"; fi
+
 # Exercise Kotlin/Native after checking that the shared shell starts and responds to input.
 ./kotlin task :navigation:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug \
   :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug
