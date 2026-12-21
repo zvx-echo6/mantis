@@ -17,20 +17,20 @@
 package org.meshtastic.core.database
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
-import androidx.datastore.core.okio.OkioSerializer
-import androidx.datastore.core.okio.OkioStorage
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.cinterop.ExperimentalForeignApi
-import okio.BufferedSink
-import okio.BufferedSource
-import okio.FileSystem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import okio.Path
 import okio.Path.Companion.toPath
+import org.meshtastic.core.common.util.ioDispatcher
+import org.meshtastic.core.common.util.iosDataStorePath
 import org.meshtastic.core.database.MeshtasticDatabase.Companion.configureCommon
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
@@ -63,34 +63,16 @@ actual fun deleteDatabase(dbName: String) {
     NSFileManager.defaultManager.removeItemAtPath(dir + "/$dbName.db-shm", null)
 }
 
-private object PreferencesSerializer : OkioSerializer<Preferences> {
-    override val defaultValue: Preferences
-        get() = emptyPreferences()
+/** Persists the database routing and radio-to-database associations across launches. */
+actual fun createDatabaseDataStore(name: String): DataStore<Preferences> =
+    openDatabasePreferences(name, CoroutineScope(ioDispatcher + SupervisorJob()))
 
-    override suspend fun readFrom(source: BufferedSource): Preferences {
-        // iOS stub: return an empty Preferences instance instead of crashing.
-        return emptyPreferences()
-    }
-
-    override suspend fun writeTo(t: Preferences, sink: BufferedSink) {
-        // iOS stub: no-op to avoid crashing on write.
-    }
-}
-
-/** Creates an iOS DataStore for database preferences. */
-@OptIn(ExperimentalForeignApi::class)
-actual fun createDatabaseDataStore(name: String): DataStore<Preferences> {
-    val dir = documentDirectory() + "/datastore"
-    NSFileManager.defaultManager.createDirectoryAtPath(dir, true, null, null)
-    return DataStoreFactory.create(
-        storage =
-        OkioStorage(
-            fileSystem = FileSystem.SYSTEM,
-            serializer = PreferencesSerializer,
-            producePath = { (dir + "/$name.preferences_pb").toPath() },
-        ),
+internal fun openDatabasePreferences(name: String, scope: CoroutineScope): DataStore<Preferences> =
+    PreferenceDataStoreFactory.createWithPath(
+        scope = scope,
+        corruptionHandler = ReplaceFileCorruptionHandler(produceNewData = { emptyPreferences() }),
+        produceFile = { iosDataStorePath("$name.preferences_pb") },
     )
-}
 
 @OptIn(ExperimentalForeignApi::class)
 private fun documentDirectory(): String {
