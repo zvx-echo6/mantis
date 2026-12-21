@@ -51,6 +51,8 @@ class AboutScreenTest {
 
         // Top app bar
         onNodeWithText("About").assertIsDisplayed()
+        onNodeWithText("MANTIS").assertIsDisplayed()
+        onNodeWithText("Meshtastic Android Now Tolerates iOS, Somehow").assertIsDisplayed()
 
         // What is Meshtastic section
         onNodeWithText("What is Meshtastic®?").assertIsDisplayed()
@@ -66,15 +68,15 @@ class AboutScreenTest {
             "MANTIS connects to compatible radios. Here are some popular models.",
         )
             .assertIsDisplayed()
-        onNodeWithText("GitHub Repository").assertIsDisplayed()
-        onNodeWithText("Version").assertIsDisplayed()
-        onNodeWithText("2.5.0").assertIsDisplayed()
-        onNodeWithText("Acknowledgements").assertIsDisplayed()
+        onNodeWithText("GitHub Repository").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Version").performScrollTo().assertIsDisplayed()
+        onNodeWithText("2.5.0").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Acknowledgements").performScrollTo().assertIsDisplayed()
 
         // Project information section
-        onNodeWithText("Project information").assertIsDisplayed()
-        onNodeWithText("Website").assertIsDisplayed()
-        onNodeWithText("Documentation").assertIsDisplayed()
+        onNodeWithText("Project information").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Website").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Documentation").performScrollTo().assertIsDisplayed()
         onNodeWithText("License").performScrollTo().assertIsDisplayed()
 
         onNodeWithText("Original Android source").performScrollTo().assertIsDisplayed()

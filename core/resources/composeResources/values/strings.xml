@@ -1329,6 +1329,7 @@
     <string name="manage_custom_tile_sources">Manage Custom Tile Sources</string>
     <string name="manage_map_layers">Manage Map Layers</string>
     <string name="managed_mode_recovery">If every admin key is lost, a managed node can't be changed. The only way back is to erase it with the web flasher at https://flasher.meshtastic.org.</string>
+    <string name="mantis_acronym" translatable="false">Meshtastic Android Now Tolerates iOS, Somehow</string>
     <string name="mantis_modification_notice">MANTIS is an independent version of Meshtastic® Android, modified by Echo6 starting December 20, 2026. Licensed under GPL-3.0-or-later.</string>
     <string name="mantis_trademark_notice">Meshtastic® is a registered trademark of Meshtastic LLC. MANTIS is not affiliated with or endorsed by the Meshtastic project.</string>
     <string name="mantis_upstream_source">Original Android source</string>
