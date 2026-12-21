@@ -57,6 +57,7 @@ stage="release archive"
 echo 'Archiving the MANTIS target'
 xcodebuild archive -project iosApp/module.xcodeproj -scheme MANTIS -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$archive" -derivedDataPath "$temp/derived" \
+  KOTLIN_CLI_WRAPPER_PATH="$PWD/scripts/ios/release-kotlin.py" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM_ID" \
   CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$profile_name" \
   >"$temp/archive.log" 2>&1

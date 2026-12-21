@@ -84,7 +84,7 @@ if [[ "$mode" == device || "$mode" == release ]]; then
     scripts/ios/prepare-release.sh
     # Exercise the same scheme and archive as TestFlight without an identity, profile or upload.
     archive="$root/MANTIS-unsigned.xcarchive"
-    action=(-archivePath "$archive" archive)
+    action=(-archivePath "$archive" KOTLIN_CLI_WRAPPER_PATH="$PWD/scripts/ios/release-kotlin.py" archive)
     app="$archive/Products/Applications/MANTIS.app"
   else
     ./kotlin task :iosApp:preBuildIosAppIosArm64Debug
