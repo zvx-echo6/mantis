@@ -16,6 +16,24 @@
  */
 package org.meshtastic.core.model.util
 
-// Deliberately not a no-op: this backs channel PSK and private-key generation, so an all-zeros stub must not be
-// allowed to ship silently. Fail loudly until it is wired to SecRandomCopyBytes.
-actual fun platformRandomBytes(size: Int): ByteArray = error("platformRandomBytes is not implemented on iOS")
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Security.SecRandomCopyBytes
+import platform.Security.errSecSuccess
+import platform.Security.kSecRandomDefault
+
+/** Channel and device key material must come exclusively from the platform CSPRNG. */
+@OptIn(ExperimentalForeignApi::class)
+actual fun platformRandomBytes(size: Int): ByteArray {
+    require(size >= 0)
+    val result = ByteArray(size)
+    if (size > 0) {
+        result.usePinned { buffer ->
+            check(SecRandomCopyBytes(kSecRandomDefault, size.toULong(), buffer.addressOf(0)) == errSecSuccess) {
+                "iOS secure random generation failed"
+            }
+        }
+    }
+    return result
+}

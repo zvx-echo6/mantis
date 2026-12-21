@@ -18,31 +18,62 @@
 
 package org.meshtastic.core.common.util
 
-/** No-op stubs for iOS target in core:common. */
+import platform.Foundation.NSDate
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSDateFormatterMediumStyle
+import platform.Foundation.NSDateFormatterNoStyle
+import platform.Foundation.NSDateFormatterShortStyle
+import platform.Foundation.NSDateFormatterStyle
+import platform.Foundation.NSLocale
+import platform.Foundation.NSRelativeDateTimeFormatter
+import platform.Foundation.countryCode
+import platform.Foundation.currentLocale
+import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.Foundation.languageCode
+import platform.Foundation.localeIdentifier
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+
 actual object DateFormatter {
-    actual fun formatRelativeTime(timestampMillis: Long): String = ""
+    private fun date(timestampMillis: Long) = NSDate.dateWithTimeIntervalSince1970(timestampMillis / 1000.0)
 
-    actual fun formatDateTime(timestampMillis: Long): String = ""
+    private fun format(timestamp: Long, day: NSDateFormatterStyle, time: NSDateFormatterStyle): String =
+        NSDateFormatter.localizedStringFromDate(date(timestamp), day, time)
 
-    actual fun formatShortDate(timestampMillis: Long): String = ""
+    private fun recent(timestamp: Long): Boolean =
+        Clock.System.now().toEpochMilliseconds() - timestamp in 0..1.days.inWholeMilliseconds
 
-    actual fun formatTime(timestampMillis: Long): String = ""
+    actual fun formatRelativeTime(timestampMillis: Long): String =
+        NSRelativeDateTimeFormatter().localizedStringForDate(date(timestampMillis), NSDate())
 
-    actual fun formatTimeWithSeconds(timestampMillis: Long): String = ""
+    actual fun formatDateTime(timestampMillis: Long): String =
+        format(timestampMillis, NSDateFormatterMediumStyle, NSDateFormatterShortStyle)
 
-    actual fun formatDate(timestampMillis: Long): String = ""
+    actual fun formatShortDate(timestampMillis: Long): String =
+        if (recent(timestampMillis)) formatTime(timestampMillis) else formatDate(timestampMillis)
 
-    actual fun formatDateTimeShort(timestampMillis: Long): String = ""
+    actual fun formatTime(timestampMillis: Long): String =
+        format(timestampMillis, NSDateFormatterNoStyle, NSDateFormatterShortStyle)
 
-    actual fun formatShortTimeOrDateTime(timestampMillis: Long): String = ""
+    actual fun formatTimeWithSeconds(timestampMillis: Long): String =
+        format(timestampMillis, NSDateFormatterNoStyle, NSDateFormatterMediumStyle)
+
+    actual fun formatDate(timestampMillis: Long): String =
+        format(timestampMillis, NSDateFormatterShortStyle, NSDateFormatterNoStyle)
+
+    actual fun formatDateTimeShort(timestampMillis: Long): String =
+        format(timestampMillis, NSDateFormatterShortStyle, NSDateFormatterShortStyle)
+
+    actual fun formatShortTimeOrDateTime(timestampMillis: Long): String =
+        if (recent(timestampMillis)) formatTime(timestampMillis) else formatDateTimeShort(timestampMillis)
 }
 
-actual fun getSystemMeasurementSystem(): MeasurementSystem = MeasurementSystem.METRIC
+actual fun getSystemMeasurementSystem(): MeasurementSystem = measurementSystemForRegion(currentRegionCode())
 
-actual fun getSystemTemperatureUnit(): TemperatureUnit = TemperatureUnit.CELSIUS
+actual fun getSystemTemperatureUnit(): TemperatureUnit = temperatureUnitForRegion(currentRegionCode())
 
-actual fun currentLocaleCode(): String = "en"
+actual fun currentLocaleCode(): String = NSLocale.currentLocale.languageCode
 
-actual fun currentRegionCode(): String = ""
+actual fun currentRegionCode(): String = NSLocale.currentLocale.countryCode.orEmpty()
 
-actual fun currentLocaleTag(): String = "en"
+actual fun currentLocaleTag(): String = NSLocale.currentLocale.localeIdentifier.substringBefore('@').replace('_', '-')

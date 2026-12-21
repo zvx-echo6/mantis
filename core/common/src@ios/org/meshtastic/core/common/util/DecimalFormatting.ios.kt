@@ -16,9 +16,15 @@
  */
 package org.meshtastic.core.common.util
 
-/**
- * Fixed separators, matching the rest of the iOS stubs in this module. `NSNumberFormatter` belongs here once the iOS
- * client reads real locale data.
- */
+import platform.Foundation.NSNumber
+import platform.Foundation.NSNumberFormatter
+import platform.Foundation.NSNumberFormatterDecimalStyle
+import platform.Foundation.numberWithDouble
+
 actual fun formatDecimalLocalized(value: Double, fractionDigits: Int): String =
-    NumberFormatter.formatInvariant(value, fractionDigits)
+    NSNumberFormatter().apply {
+        numberStyle = NSNumberFormatterDecimalStyle
+        minimumFractionDigits = fractionDigits.toULong()
+        maximumFractionDigits = fractionDigits.toULong()
+        usesGroupingSeparator = false
+    }.stringFromNumber(NSNumber.numberWithDouble(value)) ?: NumberFormatter.formatInvariant(value, fractionDigits)
