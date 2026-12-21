@@ -41,7 +41,11 @@ esac
 
 test "$(uname -m)" = arm64
 xcodebuild -version
-plutil -lint iosApp/src/Info.plist "$project/project.pbxproj"
+plutil -lint iosApp/src/Info.plist iosApp/src/PrivacyInfo.xcprivacy "$project/project.pbxproj"
+# A valid OpenStep plist can still refer to an object of the wrong Xcode class.
+xcodebuild -list -project "$project" -disableAutomaticPackageResolution > "$root/xcode-targets-$mode"
+grep -Eq '^[[:space:]]+MANTIS[[:space:]]*$' "$root/xcode-targets-$mode"
+grep -Eq '^[[:space:]]+MantisUITests[[:space:]]*$' "$root/xcode-targets-$mode"
 common=(-project "$project" -scheme "$scheme" -configuration Debug -derivedDataPath "$derived")
 if [[ "$mode" == device ]]; then
   ./kotlin task :iosApp:preBuildIosAppIosArm64Debug
