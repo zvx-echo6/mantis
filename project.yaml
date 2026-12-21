@@ -40,6 +40,7 @@ modules:
   - feature/settings
   - feature/wifi-provision
   - feature/xr
+  - iosApp
   - plugins/aboutlibraries
   - plugins/android-build-config
   - plugins/desktop-build-config
