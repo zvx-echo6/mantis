@@ -83,6 +83,7 @@
 			buildConfigurationList = 68D91D71CE61B52A3E7785BC /* Build configuration list for PBXNativeTarget "MANTIS" */;
 			buildPhases = (
 				B3FBF14248C09B7BDA6B5F77 /* Build Kotlin */,
+				B80000000000000000000006 /* Select FTS5 SQLite */,
 				19D2F8FC52971908865C3460 /* Sources */,
 				02E8D6E0720B90BB6ED7B9B4 /* Frameworks */,
 				B1068CD70AF81464D0EF2C59 /* Resources */,
@@ -165,6 +166,17 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# !KOTLIN INTEGRATION STEP!\n# This script is managed by the Kotlin Toolchain, do not edit manually!\n\"${KOTLIN_CLI_WRAPPER_PATH}\" tool xcode-integration\n";
+		};
+		B80000000000000000000006 /* Select FTS5 SQLite */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			inputPaths = ();
+			name = "Select FTS5 SQLite";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "python3 \"${SRCROOT}/../scripts/ios/select-sqlite.py\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
