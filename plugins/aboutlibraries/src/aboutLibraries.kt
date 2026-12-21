@@ -51,7 +51,9 @@ private fun showDependencies(root: Path, module: String, platform: String): Stri
     val wrapper = if (windows) listOf("cmd", "/c", "kotlin.bat") else listOf("./kotlin")
     val out = File.createTempFile("aboutlibraries-", ".txt")
     try {
-        val args = listOf("show", "dependencies", "-m", module, "-p", platform, "--scope", "runtime", "--exclude-tests")
+        // Kotlin/Native links its compile dependencies. Its runtime tree is empty in the CLI.
+        val scope = if (platform == "iosArm64" || platform == "iosSimulatorArm64") "compile" else "runtime"
+        val args = listOf("show", "dependencies", "-m", module, "-p", platform, "--scope", scope, "--exclude-tests")
         val process = ProcessBuilder(wrapper + args)
             .directory(root.toFile())
             .redirectOutput(out)

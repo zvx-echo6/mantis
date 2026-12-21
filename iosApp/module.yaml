@@ -77,6 +77,7 @@ plugins:
   aboutlibraries:
     enabled: true
     platform: iosArm64
+    configDir: config/aboutlibraries
     outputFile: src/aboutlibraries.json
     repositories: [https://repo.maven.apache.org/maven2, https://dl.google.com/dl/android/maven2, https://jitpack.io]
   desktop-build-config:
