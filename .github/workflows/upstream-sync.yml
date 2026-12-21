@@ -1,0 +1,61 @@
+name: Review upstream changes
+
+on:
+  schedule:
+    - cron: '17 16 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'zvx-echo6/mantis' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      candidate: ${{ steps.compare.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fast-forward upstream and open a PR into dev
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ios/sync-upstream.sh
+
+  validate:
+    needs: compare
+    if: needs.compare.outputs.candidate != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ios-validation.yml
+    with:
+      candidate: ${{ needs.compare.outputs.candidate }}
+
+  report:
+    needs: [compare, validate]
+    if: always() && needs.compare.outputs.candidate != ''
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Add the result to the synchronization PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.compare.outputs.candidate }}
+          RESULT: ${{ needs.validate.result }}
+        run: |
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head upstream --base dev --state open --json number --jq '.[0].number // empty')
+          test -n "$pr" || exit 0
+          gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body "Validation for $CANDIDATE finished with **$RESULT**. [View the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
