@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.meshtastic.core.ble.BluetoothRepository
 import org.meshtastic.core.ble.iosRadioPeripheral
 import org.meshtastic.core.common.BuildConfigProvider
+import org.meshtastic.core.common.state.HiddenFeaturesUnlock
 import org.meshtastic.core.model.DeviceType
 import org.meshtastic.core.network.repository.NetworkRepository
 import org.meshtastic.core.repository.RadioLink
@@ -38,12 +39,14 @@ import org.meshtastic.sdk.transport.ble.BleTransport
 @ContributesBinding(AppScope::class, binding = binding<RadioLinks>())
 class IosRadioLinks(
     buildConfigProvider: BuildConfigProvider,
+    hiddenFeaturesUnlock: HiddenFeaturesUnlock,
     private val networkRepository: NetworkRepository,
     bluetoothRepository: BluetoothRepository,
     pipeline: RadioSessionPipeline,
 ) : BaseRadioLinks(bluetoothRepository, pipeline) {
     override val supportedDeviceTypes: List<DeviceType> = listOf(DeviceType.BLE, DeviceType.TCP)
-    override val mockTransportEnabled: StateFlow<Boolean> = MutableStateFlow(buildConfigProvider.isDebug)
+    override val mockTransportEnabled: StateFlow<Boolean> =
+        if (buildConfigProvider.isDebug) MutableStateFlow(true) else hiddenFeaturesUnlock.unlocked
     override val isReplayTransportAvailable: Boolean = false
 
     override fun openBle(address: String, scope: CoroutineScope): RadioLink {
