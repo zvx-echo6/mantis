@@ -1,167 +1,31 @@
 <p align="center">
-  <img src=".github/meshtastic_logo.png" alt="Meshtastic Logo" width="200"/>
+  <img src=".github/mantis.svg" alt="MANTIS" width="160"/>
 </p>
-<h1 align="center">Meshtastic-Android</h1>
 
-![GitHub all releases](https://img.shields.io/github/downloads/meshtastic/meshtastic-android/total)
-[![Android CI](https://github.com/meshtastic/Meshtastic-Android/actions/workflows/pull-request.yml/badge.svg?branch=main)](https://github.com/meshtastic/Meshtastic-Android/actions/workflows/pull-request.yml)
-[![codecov](https://codecov.io/gh/meshtastic/Meshtastic-Android/graph/badge.svg)](https://codecov.io/gh/meshtastic/Meshtastic-Android)
-[![Crowdin](https://badges.crowdin.net/e/f440f1a5e094a5858dd86deb1adfe83d/localized.svg)](https://crowdin.meshtastic.org/android)
-[![CLA assistant](https://cla-assistant.io/readme/badge/meshtastic/Meshtastic-Android)](https://cla-assistant.io/meshtastic/Meshtastic-Android)
-[![Fiscal Contributors](https://opencollective.com/meshtastic/tiers/badge.svg?label=Fiscal%20Contributors&color=deeppink)](https://opencollective.com/meshtastic/)
-[![Vercel](https://img.shields.io/static/v1?label=Powered%20by&message=Vercel&style=flat&logo=vercel&color=000000)](https://vercel.com?utm_source=meshtastic&utm_campaign=oss)
+# MANTIS
 
-The Meshtastic client for Android and Compose Desktop — an app for communicating over open-source mesh radios. For more information see our webpage: [meshtastic.org](https://www.meshtastic.org). The device-side code lives in the [firmware repository](https://github.com/meshtastic/firmware).
+MANTIS brings the shared [Meshtastic Android](https://github.com/meshtastic/Meshtastic-Android) interface to iPhone. It uses Kotlin Multiplatform and Compose Multiplatform for the app shell, navigation, messaging, maps, settings and radio logic. The iOS app hosts Compose in UIKit.
 
-If you have questions or feedback please [Join our discussion forum](https://github.com/orgs/meshtastic/discussions) or the [Discord Group](https://discord.gg/meshtastic). We would love to hear from you!
+## Development
 
-## Features
+Work on a feature branch from `dev`. The `upstream` branch tracks the original project's main branch. The `main` branch is reserved for stable releases.
 
-Highlights of the 2.8 line:
+The project uses the checked-in Kotlin Toolchain wrapper. On an Apple silicon Mac with Xcode and an iOS simulator runtime, run these checks from the repository root.
 
-- **Mesh network discovery** to surface nodes and channels around you, with **Mesh Beacon** invitations for joining nearby meshes.
-- **Waypoint geofences** — draw zones on the map and get alerts when nodes cross them.
-- **Secure key backup** — encrypted backup, restore, and delete for your device security keys.
-- **NFC sharing** — write shared contacts and channels to NFC tags.
-- **XEdDSA packet signing** indicators in the node and messaging UI.
-- **Air-quality telemetry** — PM1.0, PM2.5, PM10, and CO₂ readings from supported sensors.
-- **App Functions / system-AI integration** so on-device assistants can trigger common workflows.
+```sh
+scripts/ios/validate.sh kotlin
+scripts/ios/validate.sh simulator
+scripts/ios/validate.sh device
+```
 
-## Get Meshtastic
+The simulator UI tests use a simulated radio. Physical radio behavior, background restoration, and installation on a signed iPhone require separate device testing. The unsigned device build cannot be installed on a phone.
 
-The fastest way to get releases is [GitHub releases](https://github.com/meshtastic/Meshtastic-Android/releases); pair them with [Obtainium](https://github.com/ImranR98/Obtainium) for automatic updates.
+For other targets see the [developer guide](docs/en/developer.md). Use your own service configuration. Keep credentials, profiles and signing keys out of the working tree.
 
-With Obtainium installed, tap a link below on your phone to set it up with everything pre-configured. The `google` flavor adds Google Maps, Firebase Crashlytics, Datadog and the Google AI features; `foss` has none of them.
+## Attribution and licensing
 
-<!-- BEGIN GENERATED LINKS: obtainium/generate-links.py -->
+Modified for MANTIS beginning December 20, 2026. The original authors and contributors are credited in the full Git history. See the [license](LICENSE), in-app third-party notices and [upstream contribution and rebranding guidance](CONTRIBUTING.md#forks-and-rebrands). Recipients of a build must receive access to the corresponding source for that version under GPL-3.0-or-later. This software comes without warranty.
 
-| Channel | `google` flavor | `foss` flavor |
-|---|---|---|
-| **Latest release** | [Add](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.geeksville.mesh%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmeshtastic%2FMeshtastic-Android%22%2C%22author%22%3A%22meshtastic%22%2C%22name%22%3A%22Meshtastic%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22google-release%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22appName%5C%22%3A%5C%22Meshtastic%5C%22%7D%22%7D) | [Add](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.geeksville.mesh%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmeshtastic%2FMeshtastic-Android%22%2C%22author%22%3A%22meshtastic%22%2C%22name%22%3A%22Meshtastic%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%28%3F%3Afoss%7Cfdroid%29-.%2A-release%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22Meshtastic%5C%22%7D%22%7D) |
-| **Open beta** | [Add](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.geeksville.mesh%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmeshtastic%2FMeshtastic-Android%22%2C%22author%22%3A%22meshtastic%22%2C%22name%22%3A%22Meshtastic%20Beta%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22-open%5C%22%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22google-release%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22appName%5C%22%3A%5C%22Meshtastic%20Beta%5C%22%7D%22%7D) | [Add](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.geeksville.mesh%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmeshtastic%2FMeshtastic-Android%22%2C%22author%22%3A%22meshtastic%22%2C%22name%22%3A%22Meshtastic%20Beta%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22-open%5C%22%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%28%3F%3Afoss%7Cfdroid%29-.%2A-release%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22Meshtastic%20Beta%5C%22%7D%22%7D) |
-
-<!-- END GENERATED LINKS -->
-
-What those two channels point at right now:
-
-<!-- BEGIN GENERATED STATUS: obtainium/generate-links.py --refresh -->
-
-| Channel | Currently | Released |
-|---|---|---|
-| **Latest release** | `v2.8.5` | 2026-11-27 |
-| **Open beta** | *none published right now* | — |
-
-<!-- END GENERATED STATUS -->
-
-Closed-beta and per-commit snapshot channels, importable config files, and the setup details are in [Test Builds & Obtainium](docs/en/developer/test-builds.md). These links, files and the table above are generated — see [`obtainium/`](obtainium/).
-
-These providers are also available but may update more slowly.
-
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png"
-alt="Get it on IzzyOnDroid"
-width="24%">](https://apt.izzysoft.de/fdroid/index/apk/com.geeksville.mesh)
-[<img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png"
-alt="Get it on GitHub"
-width="24%">](https://github.com/meshtastic/Meshtastic-Android/releases)
-[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-alt="Get it on Google Play"
-width="24%">](https://play.google.com/store/apps/details?id=com.geeksville.mesh&referrer=utm_source%3Dgithub-android-readme)
-
-Google Play is the last of these to update. To [join the Play Store testing program](https://play.google.com/apps/testing/com.geeksville.mesh), opt in to become a tester.
-If you encounter any problems or have questions, [ask us on the discord](https://discord.gg/meshtastic), [create an issue](https://github.com/meshtastic/Meshtastic-Android/issues), or [post in the forum](https://github.com/orgs/meshtastic/discussions) and we'll help as we can.
-
-### Desktop
-
-**Meshtastic Desktop** installers (macOS DMG, Windows MSI/EXE, Linux DEB/RPM/AppImage) are available from [GitHub Releases](https://github.com/meshtastic/Meshtastic-Android/releases). A Flatpak is available on [Flathub](https://flathub.org/apps/org.meshtastic.MeshtasticDesktop) (packaging repo: [flathub/org.meshtastic.MeshtasticDesktop](https://github.com/flathub/org.meshtastic.MeshtasticDesktop)).
-
-## Documentation
-
-The user and developer guides live in [`docs/en`](docs/en) and ship in the app's docs browser. A weekly workflow in [meshtastic/meshtastic](https://github.com/meshtastic/meshtastic) publishes them from the latest production release to [meshtastic.org/docs/software/android](https://meshtastic.org/docs/software/android/). [`docs/README.md`](docs/README.md) covers writing and translating them.
-
-## Architecture
-
-### Modern Android Development (MAD)
-The app follows modern Android development practices, built on top of a shared Kotlin Multiplatform (KMP) Core:
-- **KMP Modules:** Business logic (`core:domain`), data sources (`core:data`, `core:database`, `core:datastore`), and communications (`core:network`, `core:ble`) are entirely platform-agnostic, targeting Android, Compose Desktop and the Kotlin/Wasm browser app (`webApp`).
-- **UI:** JetBrains Compose Multiplatform (Material 3) using Compose Multiplatform resources.
-- **State Management:** Unidirectional Data Flow (UDF) with ViewModels, Coroutines, and Flow.
-- **Dependency Injection:** Metro (Kotlin compiler plugin) with `AppScope` aggregation and `metrox-viewmodel`.
-- **Navigation:** JetBrains Navigation 3 (Multiplatform routing with RESTful deep linking).
-- **Data Layer:** Repository pattern with Room KMP (local DB), DataStore (prefs), and Protobuf (device comms). Protobuf models are consumed from the upstream `org.meshtastic:protobufs` Maven artifact, pinned in `gradle/libs.versions.toml`.
-
-### Bluetooth Low Energy (BLE)
-The BLE stack uses a multiplatform interface-driven architecture. Platform-agnostic interfaces live in `src`, utilizing the **Kable** multiplatform BLE library to handle device communication on Android, Desktop and the web build (over Web Bluetooth). See [core/ble/README.md](core/ble/README.md) for details.
-
-### Module Documentation
-
-Most modules have their own README with details on their responsibilities, API surface, and internal design.
-
-| Module | Description |
-|---|---|
-| [androidApp](androidApp/README.md) | Android application host — activity, manifest, flavors, root Metro graph |
-| [desktopApp](desktopApp/README.md) | Compose Desktop host — window, tray, notifications, packaging |
-| [webApp](webApp/README.md) | Kotlin/Wasm browser host, building, running and hosting it |
-| [core/domain](core/domain/README.md) | Business-logic use cases (radio config, sessions, exports) |
-| [core/repository](core/repository/README.md) | Data & infrastructure contracts (RadioLinks, NodeRepository, ServiceRepository) |
-| [core/takserver](core/takserver/README.md) | Meshtastic ↔ TAK (ATAK/iTAK) bridge — CoT server & conversion |
-| [core/ble](core/ble/README.md) | Multiplatform BLE scanning, bonding and connections (Kable) |
-| [core/network](core/network/README.md) | Internet comms: firmware metadata, device resources, MQTT, network discovery |
-| [core/data](core/data/README.md) | Repository layer — orchestrates DB, network, and service data; radio links to the SDK transports and the demo and replay radios |
-| [core/database](core/database/README.md) | Room KMP local persistence |
-| [core/datastore](core/datastore/README.md) | DataStore preferences |
-| [core/service](core/service/README.md) | Meshtastic Android service abstractions |
-| [core/navigation](core/navigation/README.md) | Type-safe Navigation 3 route model |
-| [core/resources](core/resources/README.md) | Centralized CMP string & drawable resources |
-| [core/model](core/model/README.md) | Shared domain models |
-| [core/ui](core/ui/README.md) | Shared UI components |
-| [core/common](core/common/README.md) | Common utilities |
-| [core/di](core/di/README.md) | Injectable `CoroutineDispatchers` and its Metro binding |
-| [core/testing](core/testing/README.md) | Shared test fakes & utilities |
-| [core/konsist](core/konsist/README.md) | Konsist architecture-rule tests (KMP boundary guards) |
-| [core/nfc](core/nfc/README.md) | NFC support |
-| [core/prefs](core/prefs/README.md) | Type-safe preferences over multiplatform DataStore |
-| [core/barcode](core/barcode/README.md) | Barcode / QR scanning |
-| [feature/messaging](feature/messaging/README.md) | Messaging UI feature |
-| [feature/map](feature/map/README.md) | Map UI feature — shared state, policy, tile sources and the waypoint editor |
-| [feature/map-maplibre](feature/map-maplibre/README.md) | MapLibre map surfaces shared by the `foss` flavor and Desktop |
-| [feature/map-terrain](feature/map-terrain/README.md) | Offline terrain math (Terrarium decode, hillshade, contours) shared by both map stacks |
-| [feature/coverage](feature/coverage/README.md) | Site Planner coverage computed in-process with ITU-R P.1812 (`kp1812`) |
-| [feature/node](feature/node/README.md) | Node detail UI feature |
-| [feature/settings](feature/settings/README.md) | Settings UI feature |
-| [feature/firmware](feature/firmware/README.md) | Firmware update UI feature |
-| [feature/intro](feature/intro/README.md) | Onboarding / intro UI feature |
-| [feature/wifi-provision](feature/wifi-provision/README.md) | Wi-Fi provisioning UI feature |
-| [feature/connections](feature/connections/README.md) | Device discovery & connection management (BLE / USB / TCP / WebSocket) |
-| [feature/discovery](feature/discovery/README.md) | Mesh network discovery (scanner, AI summaries, Mesh Beacon) |
-| [feature/docs](feature/docs/README.md) | In-app documentation browser with Chirpy AI assistant |
-| [feature/widget](feature/widget/README.md) | Android home-screen Glance widget (live mesh stats) |
-| [feature/cinema-catalog](feature/cinema-catalog/README.md) | The XR cinema rooms release builds download: the published manifest, what each room needs, and verified downloads |
-| [feature/xr](feature/xr/README.md) | Android XR spatial shell (Full Space, orbiter), the real-size device model with its live screen, and the 3D terrain table, which also stands on a phone's desk through ARCore |
-
-## Translations
-
-You can help translate the app into your native language using [Crowdin](https://crowdin.meshtastic.org/android).
-
-## Integration
-
-The app includes a built-in local TAK server, turned on with **Enable Local TAK Server** under **Settings → Advanced → TAK Server**. It runs a loopback-only TLS (mTLS) server on port 8089 so ATAK on the same device can connect directly and route its traffic over the mesh. See [TAK Integration](docs/en/user/tak.md).
-
-## Building the Android App
-> [!WARNING]
-> Debug and release builds install side by side to ease development, but don't run both at once — force-quit the one you are not using.
-
-Follow the [developer guide](docs/en/developer.md) to set up your environment. Android builds need an Android SDK with `ANDROID_HOME` set; the `./kotlin` wrapper provisions its own JDK. The build is the Kotlin Toolchain: `./kotlin build -m android-foss` builds the FOSS app, `./kotlin build -m android-google` the Play app and `./kotlin run -m desktopApp` the desktop app; `./kotlin test` runs the tests and `./kotlin check detekt lint` the lint gate (`CONTRIBUTING.md`).
-
-Note: when building the `android-google` app locally (`./kotlin build -m android-google`) you will need a [Google Maps Android SDK API key](https://developers.google.com/maps/documentation/android-sdk/get-api-key) to use Google Maps. Replace `DEFAULT_API_KEY` in `apps/android-google/src/AndroidManifest.xml` with your key, and don't commit it. Without it the build still succeeds, but map tiles will not load.
-
-## Contributing guidelines
-
-For detailed instructions on how to contribute, please see our [CONTRIBUTING.md](CONTRIBUTING.md) file.
-For details on our release process, see the [RELEASE_PROCESS.md](RELEASE_PROCESS.md) file.
-Forking or rebranding the app? Read [Forks and rebrands](CONTRIBUTING.md#forks-and-rebrands) first.
-
-## Repository Statistics
-
-![Alt](https://repobeats.axiom.co/api/embed/1d75239069a6d671fe0b8f80b2e1bf590a98f0eb.svg "Repobeats analytics image")
+Meshtastic® is a registered trademark of Meshtastic LLC. MANTIS is an independent project and is not affiliated with or endorsed by the Meshtastic project.
 
 Copyright 2025-2026, Meshtastic LLC. GPL-3.0 license
