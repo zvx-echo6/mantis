@@ -57,14 +57,16 @@ jobs:
           xcrun swiftc -typecheck scripts/ios/check-apple-build.swift
       - name: Compile or exercise the iPhone application
         run: scripts/ios/validate.sh "${{ matrix.check }}"
-      - name: Retain only the welcome and simulated radio screenshots
-        if: matrix.check == 'simulator'
+      - name: Retain only named first-run and simulated radio screenshots
+        if: ${{ !cancelled() && matrix.check == 'simulator' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: MANTIS-demo-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/demo-screenshots/MANTIS-*
           if-no-files-found: error
           retention-days: 7
-      - name: Run navigation, BLE, network, database, map, settings and service tests on Kotlin Native
-        if: matrix.check == 'simulator'
+      # Full validation reuses the compiled test libraries while Xcode exercises the app on a separate Mac.
+      # A simulator-only rerun still exercises both the app and the native tests on one machine.
+      - name: Run Kotlin/Native regression tests on the simulator
+        if: (matrix.check == 'kotlin' && inputs.check != 'kotlin') || (matrix.check == 'simulator' && inputs.check == 'simulator')
         run: scripts/ios/validate.sh native-tests
