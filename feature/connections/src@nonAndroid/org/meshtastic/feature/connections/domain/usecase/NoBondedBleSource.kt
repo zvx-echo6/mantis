@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.meshtastic.feature.connections.model.DeviceListEntry
 
-/** Desktop and the browser have no OS-level bonding list; a radio there appears only through a scan. */
+/** Desktop, iOS and the browser discover radios by scanning without an OS-level list of bonded devices. */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class NoBondedBleSource : BondedBleSource {

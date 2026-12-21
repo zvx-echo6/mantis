@@ -14,7 +14,7 @@ repositories:
 
 aliases:
   - nonWeb: [jvm, android, iosArm64, iosSimulatorArm64]
-  - nonAndroid: [jvm, wasmJs]
+  - nonAndroid: [jvm, iosArm64, iosSimulatorArm64, wasmJs]
 
 dependencies:
   - //core/common

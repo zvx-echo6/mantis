@@ -54,7 +54,10 @@ feature/connections/
 │   ├── AndroidScannerViewModel.kt   ← overrides bond/permission requests
 │   ├── model/AndroidUsbDeviceData.kt
 │   └── domain/usecase/ AndroidUsbScanner.kt, AndroidBondedBleSource.kt   ← Android's inputs to the shared use case
-├── src@nonAndroid/                  ← NoBondedBleSource: desktop and the browser list no OS-bonded radios
+├── src@ios/
+│   ├── IosScannerViewModel.kt       ← CoreBluetooth and TCP discovery, with system pairing
+│   └── domain/usecase/IosUsbScanner.kt  ← empty input for the unsupported serial transport
+├── src@nonAndroid/                  ← NoBondedBleSource for desktop, iOS and the browser
 ├── src@nonWeb/                      ← data-source adapters and the bare-host scheme for every target but wasmJs
 ├── src@wasmJs/                      ← WasmJsScannerViewModel, Web Bluetooth and Web Serial discovery
 └── src@jvm/
