@@ -15,6 +15,7 @@ The project uses the checked-in Kotlin Toolchain wrapper. On an Apple silicon Ma
 ```sh
 scripts/ios/validate.sh kotlin
 scripts/ios/validate.sh simulator
+scripts/ios/validate.sh native-tests
 scripts/ios/validate.sh device
 ```
 
