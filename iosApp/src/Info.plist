@@ -51,8 +51,8 @@
         <string>Show your position on the map and share it with your radio when you enable location sharing.</string>
         <key>UIBackgroundModes</key>
         <array><string>bluetooth-central</string></array>
-        <key>UILaunchScreen</key>
-        <dict/>
+        <key>UILaunchStoryboardName</key>
+        <string>LaunchScreen</string>
         <key>UIApplicationSupportsIndirectInputEvents</key>
         <true/>
         <key>UISupportedInterfaceOrientations</key>
