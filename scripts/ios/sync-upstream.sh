@@ -5,8 +5,10 @@ set -euo pipefail
 
 repo=zvx-echo6/mantis
 source=https://github.com/meshtastic/Meshtastic-Android.git
-[[ "$GITHUB_REPOSITORY" == "$repo" ]]
-[[ "$(gh api "repos/$repo" --jq '[.private,.fork] | @tsv')" == $'true\tfalse' ]]
+# Bind writes to this independent repository, even if it is transferred or replaced.
+[[ "$GITHUB_REPOSITORY" == "$repo" && "$GITHUB_REPOSITORY_ID" == 1504963003 ]]
+[[ "$(gh api "repos/$repo" --jq '[.id,.full_name,.visibility,.fork,.default_branch] | @tsv')" == \
+  $'1504963003\tzvx-echo6/mantis\tpublic\tfalse\tdev' ]]
 [[ "$(git remote get-url --push origin)" =~ ^https://github\.com/zvx-echo6/mantis(\.git)?$ ]]
 export GIT_TERMINAL_PROMPT=0
 origin_git() { git -c 'credential.helper=!gh auth git-credential' "$@"; }
