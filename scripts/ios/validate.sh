@@ -74,13 +74,14 @@ configuration=Debug
 if [[ "$mode" == release ]]; then configuration=Release; fi
 common=(-project "$project" -scheme "$scheme" -configuration "$configuration" -derivedDataPath "$derived")
 if [[ "$mode" == device || "$mode" == release ]]; then
-  ./kotlin task ":iosApp:preBuildIosAppIosArm64$configuration"
   if [[ "$mode" == release ]]; then
+    scripts/ios/prepare-release.sh
     # Exercise the same scheme and archive as TestFlight without an identity, profile or upload.
     archive="$root/MANTIS-unsigned.xcarchive"
     action=(-archivePath "$archive" archive)
     app="$archive/Products/Applications/MANTIS.app"
   else
+    ./kotlin task :iosApp:preBuildIosAppIosArm64Debug
     action=(build)
     app="$derived/Build/Products/Debug-iphoneos/MANTIS.app"
   fi
