@@ -9,7 +9,10 @@ import sys
 
 def collect(source, destination):
     manifest = json.loads((source / "manifest.json").read_text())
-    required = {"MANTIS-Welcome", "MANTIS-Nodes", "MANTIS-Messages", "MANTIS-Settings", "MANTIS-About"}
+    required = {
+        "MANTIS-Welcome", "MANTIS-Connect", "MANTIS-Demo", "MANTIS-Nodes",
+        "MANTIS-Messages", "MANTIS-Settings", "MANTIS-About",
+    }
     destination.mkdir(parents=True, exist_ok=True)
     for case in manifest:
         if "testSharedShellWithDemoRadio" not in case.get("testIdentifier", ""):

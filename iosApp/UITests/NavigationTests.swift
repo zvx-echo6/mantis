@@ -15,6 +15,7 @@ final class NavigationTests: XCTestCase {
         let title = NSPredicate(format: "label ==[c] %@", "MANTIS")
         XCTAssertTrue(app.descendants(matching: .any).matching(title).firstMatch.waitForExistence(timeout: 10))
         capture("MANTIS-Welcome", app)
+        finishOnboardingAndConnect(app)
         app.terminate()
 
         app.launchArguments += ["-MANTISDemo"]
@@ -60,6 +61,41 @@ final class NavigationTests: XCTestCase {
         let expansion = NSPredicate(format: "label CONTAINS %@", "Meshtastic Android Now Tolerates iOS, Somehow")
         XCTAssertTrue(app.descendants(matching: .any).matching(expansion).firstMatch.waitForExistence(timeout: 20))
         capture("MANTIS-About", app)
+    }
+
+    @MainActor
+    private func finishOnboardingAndConnect(_ app: XCUIApplication) {
+        // A fresh install opens Connect. Starting with the showcase bypasses this first-run route.
+        let elements = app.descendants(matching: .any)
+        let start = elements.matching(NSPredicate(format: "label CONTAINS[c] %@", "Get started")).firstMatch
+        start.tap()
+        let skip = elements.matching(NSPredicate(format: "label ==[c] %@", "Skip")).firstMatch
+        let connection = elements.matching(NSPredicate(format: "label == %@", "Connection")).firstMatch
+        // Bluetooth, location and notification permissions are optional. Skip any pages the device offers.
+        for _ in 0..<4 {
+            if connection.waitForExistence(timeout: 2) { break }
+            guard skip.waitForExistence(timeout: 5) else { break }
+            skip.tap()
+        }
+        XCTAssertTrue(connection.waitForExistence(timeout: 30), "Onboarding did not reach Connect")
+        XCTAssertFalse(elements.matching(NSPredicate(format: "label == %@", "USB")).firstMatch.exists)
+        capture("MANTIS-Connect", app)
+
+        // Debug exposes the same demo row that the five-tap Version gesture unlocks in Release.
+        let demo = elements.matching(NSPredicate(format: "label CONTAINS[c] %@", "Demo Mode"))
+        // The demo row is the last device, below a section heading with the same title.
+        for _ in 0..<4 {
+            app.swipeUp()
+            let visible = demo.allElementsBoundByIndex.filter { $0.isHittable }
+            if visible.count >= 2 { break }
+        }
+        guard let row = demo.allElementsBoundByIndex.filter({ $0.isHittable }).max(by: { $0.frame.midY < $1.frame.midY })
+        else { return XCTFail("Demo Mode is missing from Connect") }
+        row.tap()
+        tap("Nodes", in: app)
+        let peer = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "Riverside Base", "Trail Runner")
+        XCTAssertTrue(elements.matching(peer).firstMatch.waitForExistence(timeout: 45), "Demo Mode produced no peers")
+        capture("MANTIS-Demo", app)
     }
 
     @MainActor
