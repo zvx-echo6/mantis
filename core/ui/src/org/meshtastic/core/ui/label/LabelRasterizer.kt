@@ -23,11 +23,14 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -56,20 +59,17 @@ private const val RED_SHIFT = 16
 private const val GREEN_SHIFT = 8
 private const val CHANNEL_MASK = 0xFF
 
-/** The M-PWRD mark's two Ms, traced from M-PWRD_BW_Border.svg in meshtastic/design, as labeltastic draws them. */
-private const val MARK_LEFT = 0.27480f
-private const val MARK_TOP = 0.20476f
-private val MARK_SLASH = listOf(0.38985f to 1.11826f, 0.27480f to 1.03796f, 0.85635f to 0.20476f, 0.97139f to 0.28505f)
-private val MARK_CHEVRON =
-    listOf(
-        1.49623f to 0.25395f,
-        2.04204f to 1.03727f,
-        1.91897f to 1.12302f,
-        1.42250f to 0.41052f,
-        0.92756f to 1.12419f,
-        0.80430f to 1.03871f,
-        1.34843f to 0.25412f,
-    )
+// Monochrome paths from the 1254-unit MANTIS artwork. Preserve a one-dot minimum at small printer sizes.
+private const val MARK_CENTER = 627f
+private const val MARK_TOP = 87f
+private const val MARK_HEIGHT = 1028f
+private val markFace =
+    PathParser().parsePathString(
+        "M224 377 L382 412 L627 380 L872 412 L1030 377 Q866 497 788 498 L627 494 L466 498 Q388 498 224 377 Z " +
+            "M404 536 Q627 555 850 536 Q792 655 962 765 L628 1114 L292 765 Q462 655 404 536 Z",
+    ).toPath()
+private val markEye = PathParser().parsePathString("M182 388 L141 397 L82 484 L131 620 L237 726 Q378 636 325 532 Q283 451 182 388 Z").toPath()
+private val markAntenna = PathParser().parsePathString("M151 155 Q171 106 225 117 M175 169 Q190 136 222 143 M216 175 L317 291 L393 418").toPath()
 
 /** A label ready to show and to print. */
 class RenderedLabel(val preview: ImageBitmap, val bitmap: LabelBitmap)
@@ -207,18 +207,23 @@ class LabelRasterizer(
     }
 
     private fun DrawScope.drawMark(op: LabelOp.Mark) {
-        val scale = op.height / MARK_UNITS_TALL
-        val left = op.right - round(MARK_UNITS_WIDE * scale)
-        val top = (op.bottom - op.height).toFloat()
-        for (polygon in listOf(MARK_SLASH, MARK_CHEVRON)) {
-            val path = Path()
-            polygon.forEachIndexed { index, (px, py) ->
-                val x = left + (px - MARK_LEFT) * scale
-                val y = top + (py - MARK_TOP) * scale
-                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        val slot = round(MARK_UNITS_WIDE / MARK_UNITS_TALL * op.height)
+        val factor = op.height / MARK_HEIGHT
+        val color = if (op.white) Color.White else Color.Black
+        val stroke = Stroke(width = maxOf(29f, 1f / factor), cap = StrokeCap.Round)
+        withTransform({
+            translate(op.right - slot / 2f, (op.bottom - op.height).toFloat())
+            scale(factor, factor, pivot = Offset.Zero)
+            translate(-MARK_CENTER, -MARK_TOP)
+        }) {
+            drawPath(markFace, color)
+            for (direction in listOf(1f, -1f)) {
+                withTransform({ scale(direction, 1f, pivot = Offset(MARK_CENTER, 0f)) }) {
+                    drawPath(markEye, color)
+                    drawPath(markAntenna, color, style = stroke)
+                    drawCircle(color, 17f, Offset(216f, 175f))
+                }
             }
-            path.close()
-            drawPath(path, if (op.white) Color.White else Color.Black)
         }
     }
 

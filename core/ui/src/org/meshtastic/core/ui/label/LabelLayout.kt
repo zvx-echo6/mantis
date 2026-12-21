@@ -42,7 +42,7 @@ internal const val BAND_SIDE_DOTS = 4
 private const val NAME_TAG_QR_QUIET_DOTS = 2
 private const val QR_GAP_DOTS = 6
 
-/** The bare Ms of the M-PWRD mark in meshtastic/design's M-PWRD_BW_Border.svg, in that file's units. */
+/** Original labeltastic mark slot. Keep its aspect ratio so the text and QR dimensions stay stable. */
 internal const val MARK_UNITS_WIDE = 1.76724f
 internal const val MARK_UNITS_TALL = 0.91943f
 
@@ -71,7 +71,7 @@ sealed interface LabelOp {
     /** Text starting at [x] with its vertical middle at [yCenter]. */
     data class Text(val text: String, val x: Int, val yCenter: Int, val size: Int) : LabelOp
 
-    /** The M-PWRD mark's Ms, [height] dots tall, with its right and bottom edges at the given dots. */
+    /** The MANTIS mark centered in a [height]-dot slot with its lower right corner at the given dots. */
     data class Mark(val right: Int, val bottom: Int, val height: Int, val white: Boolean = false) : LabelOp
 }
 
