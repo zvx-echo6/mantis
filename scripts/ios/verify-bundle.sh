@@ -22,6 +22,8 @@ assert "_meshtastic._tcp" in info["NSBonjourServices"]
 assert all(info[k] for k in ("NSCameraUsageDescription", "NSLocationWhenInUseUsageDescription",
                               "NSLocalNetworkUsageDescription", "NSBluetoothAlwaysUsageDescription"))
 assert any(app.rglob("*.cvr")), "Missing Compose value resources"
+for mark in ("ic_mantis.xml", "img_mantis.xml"):
+    assert any(app.rglob(mark)), f"Missing MANTIS artwork: {mark}"
 assert not any(app.rglob("*.kt")), "Kotlin sources were copied into the app"
 credits = json.loads((app/"aboutlibraries.json").read_text())
 assert credits["libraries"]

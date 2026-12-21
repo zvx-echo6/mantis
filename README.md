@@ -4,7 +4,7 @@
 
 # MANTIS
 
-MANTIS brings the shared [Meshtastic Android](https://github.com/meshtastic/Meshtastic-Android) interface to iPhone. It uses Kotlin Multiplatform and Compose Multiplatform for the app shell, navigation, messaging, maps, settings and radio logic. The iOS app hosts Compose in UIKit.
+MANTIS brings the shared [Meshtastic® Android](https://github.com/meshtastic/Meshtastic-Android) interface to iPhone. It uses Kotlin Multiplatform and Compose Multiplatform for the app shell, navigation, messaging, maps, settings and radio logic. The iOS app hosts Compose in UIKit.
 
 ## Development
 
@@ -18,7 +18,9 @@ scripts/ios/validate.sh simulator
 scripts/ios/validate.sh device
 ```
 
-The simulator UI tests use a simulated radio. Physical radio behavior, background restoration, and installation on a signed iPhone require separate device testing. The unsigned device build cannot be installed on a phone.
+To try the shared interface without a radio, use **Demo Mode** in the connection list. In a signed Release build, tap **Settings → Version** five times in quick succession to unlock it for the current session. The simulator test uses the seeded showcase scenario with the Debug-only launch argument **-MANTISDemo**.
+
+The unsigned device build cannot be installed on an iPhone. A signed device build still needs separate checks for pairing, radio traffic and background restoration.
 
 For other targets see the [developer guide](docs/en/developer.md). Use your own service configuration. Keep credentials, profiles and signing keys out of the working tree.
 
