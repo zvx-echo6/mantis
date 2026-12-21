@@ -53,7 +53,7 @@ class AboutScreenTest {
         onNodeWithText("About").assertIsDisplayed()
 
         // What is Meshtastic section
-        onNodeWithText("What is Meshtastic?").assertIsDisplayed()
+        onNodeWithText("What is Meshtastic®?").assertIsDisplayed()
         onNodeWithText(
             "An open source, off-grid, decentralized, mesh network that runs on affordable, low-power radios.",
         )
@@ -63,8 +63,7 @@ class AboutScreenTest {
         onNodeWithText("Apps").assertIsDisplayed()
         onNodeWithText("Need Hardware?").assertIsDisplayed()
         onNodeWithText(
-            "Meshtastic requires a compatible device. Our backers and partners offer ready-to-use hardware. " +
-                "Here are some of the most popular options.",
+            "MANTIS connects to compatible radios. Here are some popular models.",
         )
             .assertIsDisplayed()
         onNodeWithText("GitHub Repository").assertIsDisplayed()
@@ -78,6 +77,10 @@ class AboutScreenTest {
         onNodeWithText("Documentation").assertIsDisplayed()
         onNodeWithText("License").performScrollTo().assertIsDisplayed()
 
+        onNodeWithText("Original Android source").performScrollTo().assertIsDisplayed()
+        onNodeWithText("MANTIS is an independent version", substring = true).performScrollTo().assertIsDisplayed()
+        onNodeWithText("Meshtastic® is a registered trademark", substring = true).performScrollTo().assertIsDisplayed()
+
         // Copyright footer
         onNodeWithText("Meshtastic® Copyright Meshtastic LLC").performScrollTo().assertIsDisplayed()
         onNodeWithText(
@@ -87,7 +90,7 @@ class AboutScreenTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        onNodeWithText("Acknowledgements").performClick()
+        onNodeWithText("Acknowledgements").performScrollTo().performClick()
         assertTrue(navigatedToAcknowledgements)
 
         onNodeWithContentDescription("Navigate Back").performClick()

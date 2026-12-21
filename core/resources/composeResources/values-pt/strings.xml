@@ -145,10 +145,10 @@
     <string name="bluetooth_permission_blocked_notice_pre31">A permissão de localização está desativada e o Android não voltará a pedir autorização. Ative-a nas definições da aplicação para procurar dispositivos Bluetooth ou, em alternativa, ligue-se por Wi-Fi ou USB.</string>
     <string name="bluetooth_permission_blocked_rationale">O acesso a dispositivos próximos está desativado e o Android não voltará a pedir autorização. Ative-o nas definições da aplicação para procurar dispositivos e estabelecer ligação por Bluetooth.</string>
     <string name="bluetooth_permission_blocked_rationale_pre31">A permissão de localização está desativada e o Android não voltará a pedir autorização. Ative-a nas definições da aplicação para procurar dispositivos e estabelecer ligação por Bluetooth.</string>
-    <string name="bluetooth_permission_denied_notice">Sem acesso a dispositivos próximos, o Meshtastic não consegue encontrar o seu rádio nem estabelecer ligação por Bluetooth. Pode continuar a ligar-se por Wi-Fi ou USB.</string>
-    <string name="bluetooth_permission_denied_notice_pre31">Sem permissão de localização, o Android bloqueia a pesquisa de dispositivos Bluetooth, pelo que o Meshtastic não consegue encontrar o seu rádio. Pode continuar a ligar-se por Wi-Fi ou USB.</string>
-    <string name="bluetooth_permission_rationale">O Meshtastic precisa de acesso a dispositivos próximos para encontrar o seu rádio e estabelecer ligação. Este acesso é utilizado apenas para comunicar com os seus dispositivos, nunca para determinar a sua localização. Sem ele, o Bluetooth fica indisponível — o Wi-Fi e o USB continuam a funcionar.</string>
-    <string name="bluetooth_permission_rationale_pre31">O Meshtastic precisa de permissão de localização porque esta versão do Android considera a pesquisa de dispositivos Bluetooth uma funcionalidade de localização. A sua localização nunca é consultada nem partilhada para este fim. Sem esta permissão, o Bluetooth fica indisponível — o Wi-Fi e o USB continuam a funcionar.</string>
+    <string name="bluetooth_permission_denied_notice">Sem acesso a dispositivos próximos, o MANTIS não consegue encontrar o seu rádio nem estabelecer ligação por Bluetooth. Pode continuar a ligar-se por Wi-Fi ou USB.</string>
+    <string name="bluetooth_permission_denied_notice_pre31">Sem permissão de localização, o Android bloqueia a pesquisa de dispositivos Bluetooth, pelo que o MANTIS não consegue encontrar o seu rádio. Pode continuar a ligar-se por Wi-Fi ou USB.</string>
+    <string name="bluetooth_permission_rationale">O MANTIS precisa de acesso a dispositivos próximos para encontrar o seu rádio e estabelecer ligação. Este acesso é utilizado apenas para comunicar com os seus dispositivos, nunca para determinar a sua localização. Sem ele, o Bluetooth fica indisponível — o Wi-Fi e o USB continuam a funcionar.</string>
+    <string name="bluetooth_permission_rationale_pre31">O MANTIS precisa de permissão de localização porque esta versão do Android considera a pesquisa de dispositivos Bluetooth uma funcionalidade de localização. A sua localização nunca é consultada nem partilhada para este fim. Sem esta permissão, o Bluetooth fica indisponível — o Wi-Fi e o USB continuam a funcionar.</string>
     <string name="bluetooth_scan_location_services_disabled">Os serviços de localização estão desativados. Ative-os para procurar dispositivos próximos.</string>
     <string name="bluetooth_scan_missing_permission">A pesquisa de dispositivos Bluetooth requer autorização. Conceda a permissão de acesso a dispositivos próximos (ou de localização) para encontrar dispositivos.</string>
     <string name="bluetooth_scan_start_failed">Não foi possível iniciar a pesquisa de dispositivos Bluetooth. Tente novamente ou desative e volte a ativar o Bluetooth se o problema persistir.</string>
@@ -159,7 +159,7 @@
     <string name="bonding_failed_permissions">O emparelhamento falhou. Conceda a permissão de acesso a dispositivos próximos e tente novamente.</string>
     <string name="bonding_failed_retry">O emparelhamento não foi concluído. Tente emparelhar novamente.</string>
     <string name="boot_reconnect_blocked_message">A permissão de acesso a dispositivos próximos está desativada, pelo que não é possível estabelecer ligação ao seu rádio por Bluetooth. Toque para a reativar.</string>
-    <string name="boot_reconnect_blocked_title">O Meshtastic não consegue restabelecer a ligação</string>
+    <string name="boot_reconnect_blocked_title">O MANTIS não consegue restabelecer a ligação</string>
     <string name="bottom_nav_settings">Definições</string>
     <plurals name="cache_limit_eviction_warning">
         <item quantity="one">Reduzir este valor irá eliminar permanentemente o histórico guardado de %1$d dispositivo.</item>
@@ -206,7 +206,7 @@
     <string name="chirpy_hop_tap_to_start">TOQUE PARA INICIAR</string>
     <string name="chirpy_hop_update_complete">Atualização concluída</string>
     <string name="chirpy_hop_update_interrupted">Atualização interrompida</string>
-    <string name="chirpy_intro">Olá! 📡 Sou o Chirpy, o seu assistente Meshtastic integrado no dispositivo! Posso ajudar com a instalação, configuração, resolução de problemas e dicas sobre redes mesh. Em que posso ajudar?</string>
+    <string name="chirpy_intro">Olá! 📡 Sou o Chirpy, o seu assistente MANTIS integrado no dispositivo! Posso ajudar com a instalação, configuração, resolução de problemas e dicas sobre redes mesh. Em que posso ajudar?</string>
     <string name="chirpy_ready">Perguntar ao Chirpy</string>
     <string name="chirpy_search_placeholder">Perguntar sobre o Meshtastic…</string>
     <string name="chirpy_suggested_pages_help">Eis algumas páginas da documentação que podem ajudar:</string>
@@ -339,11 +339,11 @@
     <string name="description">Descrição</string>
     <!-- DESKTOP -->
     <string name="desktop_board_opacity">%1$d%</string>
-    <string name="desktop_notification_title">Meshtastic</string>
+    <string name="desktop_notification_title">MANTIS</string>
     <string name="desktop_tray_quit">Sair</string>
-    <string name="desktop_tray_show">Mostrar Meshtastic</string>
-    <string name="desktop_tray_tooltip">Meshtastic Desktop</string>
-    <string name="desktop_update_available_message">O Meshtastic Desktop %1$s está disponível para transferência.</string>
+    <string name="desktop_tray_show">Mostrar MANTIS</string>
+    <string name="desktop_tray_tooltip">MANTIS</string>
+    <string name="desktop_update_available_message">O MANTIS %1$s está disponível para transferência.</string>
     <string name="desktop_update_available_title">Atualização da aplicação disponível</string>
     <string name="desktop_update_download">Transferir atualização %1$s</string>
     <string name="details">Detalhes</string>

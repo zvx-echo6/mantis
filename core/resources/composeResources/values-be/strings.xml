@@ -78,7 +78,7 @@
     <string name="desc_node_filter_clear">скінуць фільтр</string>
     <string name="description">Апісанне</string>
     <!-- DESKTOP -->
-    <string name="desktop_notification_title">Meshtastic</string>
+    <string name="desktop_notification_title">MANTIS</string>
     <!-- DEVICE -->
     <string name="device">Устройство</string>
     <string name="device_gps">GPS на прыладзе</string>

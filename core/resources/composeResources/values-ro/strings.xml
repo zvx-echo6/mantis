@@ -218,7 +218,7 @@
     <string name="description">Descriere</string>
     <!-- DESKTOP -->
     <string name="desktop_board_opacity">%1$d%</string>
-    <string name="desktop_notification_title">Meshtastic</string>
+    <string name="desktop_notification_title">MANTIS</string>
     <string name="details">Detalii</string>
     <string name="detection_sensor">Senzor de detecție</string>
     <string name="detection_sensor_config">Configurare senzor detectare</string>
@@ -620,7 +620,7 @@
     <string name="note">Notiță</string>
     <string name="notes">Notițe</string>
     <!-- NOTIFICATION -->
-    <string name="notification_permissions_description">Meshtastic folosește notificări pentru a te ține la curent cu mesaje noi și alte evenimente importante. Puteți actualiza permisiunile de notificare în orice moment din setări.</string>
+    <string name="notification_permissions_description">MANTIS folosește notificări pentru a te ține la curent cu mesaje noi și alte evenimente importante. Puteți actualiza permisiunile de notificare în orice moment din setări.</string>
     <!-- NOTIFICATIONS -->
     <string name="notifications_for_channel_and_direct_messages">Notificări pentru canal și mesaje directe.</string>
     <string name="notifications_for_low_battery_alerts">Notificări pentru alerte de baterie scăzută pentru dispozitivul conectat.</string>
@@ -655,7 +655,7 @@
     <string name="paxcounter_config">Configurație Paxcounter</string>
     <string name="periodic_position_broadcast">Pozitie periodica</string>
     <!-- PERMISSION -->
-    <string name="permission_missing_31">Meshtastic necesită permisiunea „Dispozitive din apropiere” pentru a găsi și conecta dispozitive prin Bluetooth. Puteți dezactiva această funcție când nu o utilizați.</string>
+    <string name="permission_missing_31">MANTIS necesită permisiunea „Dispozitive din apropiere” pentru a găsi și conecta dispozitive prin Bluetooth. Puteți dezactiva această funcție când nu o utilizați.</string>
     <!-- PERMISSIONS -->
     <string name="play">Redare</string>
     <plurals name="plurals_hours">

@@ -200,7 +200,7 @@
     <string name="chirpy_error_unknown">Ups! Esines tugev paketi kadu või signaalihäire! 📡 Saadan päringu uuesti ja vaatan, kas saan läbi.</string>
     <string name="chirpy_error_unsupported_flavor">Kasutan seda rakenduse versiooni piiratud sagedusega! 🔌 Proovi versiooni, millel on täielik AI Core'i integratsioon.</string>
     <string name="chirpy_error_unsupported_platform">Oh ei! Mu antenn ei suuda sellel platvormil ühendust luua. 📡 Palun kontrolli oma riistvara ühilduvust!</string>
-    <string name="chirpy_intro">Tere! 📡 Mina olen Chirpy, sinu seadmesisene Meshtasticu assistent! Saan aidata seadistamise, konfigureerimise, tõrkeotsingu ja kärgvõrgu võrkude näpunäidetega. Millega saan sind aidata?</string>
+    <string name="chirpy_intro">Tere! 📡 Mina olen Chirpy, sinu seadmesisene MANTISu assistent! Saan aidata seadistamise, konfigureerimise, tõrkeotsingu ja kärgvõrgu võrkude näpunäidetega. Millega saan sind aidata?</string>
     <string name="chirpy_ready">Küsi Chirpy</string>
     <string name="chirpy_search_placeholder">Küsi Meshtastic kohta…</string>
     <string name="chirpy_suggested_pages_help">Siin on mõned abimaterjalid, mis võivad abiks olla:</string>
@@ -354,10 +354,10 @@
     <string name="desktop_board_opacity">%1$d%</string>
     <string name="desktop_notification_title">Kärgvõrgustik</string>
     <string name="desktop_tray_quit">Sule</string>
-    <string name="desktop_tray_show">Näita Meshtastic</string>
+    <string name="desktop_tray_show">Näita MANTIS</string>
     <string name="desktop_tray_status_unread">%1$d lugemata</string>
-    <string name="desktop_tray_tooltip">Meshtastic töölaud</string>
-    <string name="desktop_update_available_message">Meshtastic töölaud %1$s on allalaadimiseks valmis.</string>
+    <string name="desktop_tray_tooltip">MANTIS töölaud</string>
+    <string name="desktop_update_available_message">MANTIS töölaud %1$s on allalaadimiseks valmis.</string>
     <string name="desktop_update_available_title">Rakenduse värskendus on saadaval</string>
     <string name="desktop_update_download">Lae alla värskendus %1$s</string>
     <string name="details">Üksikasjad</string>
@@ -816,7 +816,7 @@
     <!-- LOCAL -->
     <string name="local_mbtiles_file">Kohalik MB-paani fail</string>
     <string name="local_network_permission">Kohaliku võrgu load</string>
-    <string name="local_network_permission_denied_hint">Meshtasticu jaoks on kohtvõrguühendus välja lülitatud. Kui see raadio on kohtvõrgus, siis ühendus katkeb seni, kuni lubad süsteemiseadetes kohtvõrguühenduse.</string>
+    <string name="local_network_permission_denied_hint">MANTISu jaoks on kohtvõrguühendus välja lülitatud. Kui see raadio on kohtvõrgus, siis ühendus katkeb seni, kuni lubad süsteemiseadetes kohtvõrguühenduse.</string>
     <string name="local_stats_bad">Paha %1$d</string>
     <string name="local_stats_battery">Aku: %1$d%</string>
     <string name="local_stats_diagnostics_prefix">Diagnostika: %1$s</string>
@@ -1174,7 +1174,7 @@
     <string name="notes">Sõnumid</string>
     <!-- NOTIFICATION -->
     <string name="notification_group_mesh">Kärgvõrk</string>
-    <string name="notification_permissions_description">Meshtastic kasutab märguandeid, et hoida teid kursis uute sõnumite ja muude oluliste sündmustega. Saate oma märguannete õigusi igal ajal seadetes muuta.</string>
+    <string name="notification_permissions_description">MANTIS kasutab märguandeid, et hoida teid kursis uute sõnumite ja muude oluliste sündmustega. Saate oma märguannete õigusi igal ajal seadetes muuta.</string>
     <!-- NOTIFICATIONS -->
     <string name="notifications_for_channel_and_direct_messages">Kanali märguanded ja otsesõnumid.</string>
     <string name="notifications_for_low_battery_alerts">Ühendatud seadme madala akutaseme märguanded.</string>
@@ -1228,7 +1228,7 @@
     <string name="periodic_position_broadcast">Perioodiline asukoha jagamine</string>
     <!-- PERMISSION -->
     <string name="permission_local_network_summary">Leia raadiod sinu WiFi võrgust</string>
-    <string name="permission_missing_31">Meshtastic vajab seadmete leidmiseks ja nendega sinihamba ​​kaudu ühenduse loomiseks „Lähi-seadmed” luba. Saate selle keelata, kui seda ei kasutata.</string>
+    <string name="permission_missing_31">MANTIS vajab seadmete leidmiseks ja nendega sinihamba ​​kaudu ühenduse loomiseks „Lähi-seadmed” luba. Saate selle keelata, kui seda ei kasutata.</string>
     <string name="permission_state_allowed">Lubatud</string>
     <string name="permission_state_not_asked">Pole veel küsitud</string>
     <!-- PERMISSIONS -->
@@ -1562,7 +1562,7 @@
     <string name="tak_server_status_not_running">TAK server ei tööta</string>
     <string name="tak_server_status_off">Väljas</string>
     <string name="tak_server_status_starting">Käivitan TAK serveri</string>
-    <string name="tak_server_status_unavailable">Kohalik TAK server on Meshtasticus Androidi jaoks saadaval</string>
+    <string name="tak_server_status_unavailable">Kohalik TAK server on MANTISus Androidi jaoks saadaval</string>
     <string name="tak_server_status_waiting">Kuulan 127.0.0.1:8089 — ootan ATAK</string>
     <string name="tak_server_test_card_title">TAK kärgvõrgu test (arendaja)</string>
     <string name="tak_server_test_idle">Saada kõik %1$d testkinnitust kärgvõrku</string>

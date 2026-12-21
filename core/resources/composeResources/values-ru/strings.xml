@@ -99,12 +99,12 @@
     <string name="app_database_backup_no_device">Сначала подключись к радио. Нет данных для резервного копирования или восстановления.</string>
     <string name="app_database_backup_saved">Резервная копия сохранена.</string>
     <string name="app_database_restore_confirmation">При восстановлении сообщений и нод этого радиоприемника, хранящихся в приложении, заменяются содержимым резервной копии. Изменения вступят в силу после перезапуска приложения и повторного подключения к этому радиоприемнику.</string>
-    <string name="app_database_restore_confirmation_all_radios">При восстановлении сообщений и нод всех радиостанций, сохраненных в этом браузере, заменяются содержимым резервной копии. Изменение вступает в силу после перезагрузки Meshtastic.</string>
+    <string name="app_database_restore_confirmation_all_radios">При восстановлении сообщений и нод всех радиостанций, сохраненных в этом браузере, заменяются содержимым резервной копии. Изменение вступает в силу после перезагрузки MANTIS.</string>
     <string name="app_database_restore_corrupt">Эта резервная копия повреждена или неполна.</string>
     <string name="app_database_restore_failed">Не удалось прочитать резервную копию.</string>
     <string name="app_database_restore_not_backup">Этот файл не является резервной копией данных.</string>
     <string name="app_database_restore_staged">Резервное копирование принято. Перезапусти приложение и подключись к этому радио для завершения восстановления.</string>
-    <string name="app_database_restore_staged_reload">Резервная копия принята. Перезагрузи Meshtastic, чтобы завершить восстановление. Если она открыта на других вкладках - сначала закрой их.</string>
+    <string name="app_database_restore_staged_reload">Резервная копия принята. Перезагрузи MANTIS, чтобы завершить восстановление. Если она открыта на других вкладках - сначала закрой их.</string>
     <string name="app_database_restore_wrong_version">Эта резервная копия взята из другой версии приложения (версия базы данных %1$d, в этом приложении используется %2$d).</string>
     <string name="app_functions_get_channel_info">Получить сведения о канале</string>
     <string name="app_functions_get_device_status">Получить состояние устройства</string>
@@ -176,10 +176,10 @@
     <string name="bluetooth_permission_blocked_rationale">Доступ к ближайшим устройствам выключен, и Android больше не будет спрашивать. Включи его в настройках приложения чтобы сканировать и подключаться по Bluetooth.</string>
     <string name="bluetooth_permission_blocked_rationale_pre31">Разрешение на определение местоположения выключено, и Android больше не будет спрашивать. Включи его в настройках приложения, чтобы сканировать и подключаться через Bluetooth.</string>
     <string name="bluetooth_permission_browser">Каждый раз, когда ты подключаешься по Bluetooth или USB, твой браузер запрашивает, какое радио использовать, поэтому сейчас разрешить это невозможно. Bluetooth работает в Chrome, Edge и Opera.</string>
-    <string name="bluetooth_permission_denied_notice">Без доступа к устройствам поблизости Meshtastic не сможет найти или подключиться к твоей радиостанции по Bluetooth. Ты всё ещё можешь подключиться через Wi-Fi или USB.</string>
-    <string name="bluetooth_permission_denied_notice_pre31">Без разрешения на доступ к местоположению Android блокирует сканирование Bluetooth, поэтому Meshtastic не может найти твою радиостанцию. Ты всё ещё можешь подключиться через Wi-Fi или USB.</string>
-    <string name="bluetooth_permission_rationale">Meshtastic требует доступ к устройствам поблизости, чтобы найти ваше радио и подключиться к нему. Он используется только для общения с вашими устройствами и никогда — чтобы определить ваше местоположение. Без этого Bluetooth недоступен — Wi-Fi и USB всё равно работают.</string>
-    <string name="bluetooth_permission_rationale_pre31">Meshtastic нуждается в разрешении на доступ к местоположению, потому что эта версия Android рассматривает сканирование Bluetooth как функцию определения местоположения. Ваше положение никогда не считывается и не передается для этого. Без этого Bluetooth недоступен — Wi-Fi и USB всё ещё работают.</string>
+    <string name="bluetooth_permission_denied_notice">Без доступа к устройствам поблизости MANTIS не сможет найти или подключиться к твоей радиостанции по Bluetooth. Ты всё ещё можешь подключиться через Wi-Fi или USB.</string>
+    <string name="bluetooth_permission_denied_notice_pre31">Без разрешения на доступ к местоположению Android блокирует сканирование Bluetooth, поэтому MANTIS не может найти твою радиостанцию. Ты всё ещё можешь подключиться через Wi-Fi или USB.</string>
+    <string name="bluetooth_permission_rationale">MANTIS требует доступ к устройствам поблизости, чтобы найти ваше радио и подключиться к нему. Он используется только для общения с вашими устройствами и никогда — чтобы определить ваше местоположение. Без этого Bluetooth недоступен — Wi-Fi и USB всё равно работают.</string>
+    <string name="bluetooth_permission_rationale_pre31">MANTIS нуждается в разрешении на доступ к местоположению, потому что эта версия Android рассматривает сканирование Bluetooth как функцию определения местоположения. Ваше положение никогда не считывается и не передается для этого. Без этого Bluetooth недоступен — Wi-Fi и USB всё ещё работают.</string>
     <string name="bluetooth_scan_location_services_disabled">Службы определения местоположения отключены. Включите их, чтобы искать ближайшие устройства.</string>
     <string name="bluetooth_scan_missing_permission">Сканирование Bluetooth требует разрешения. Дайте разрешение на поиск устройств поблизости (или местоположения).</string>
     <string name="bluetooth_scan_start_failed">Невозможно запустить сканирование Bluetooth. Попробуй снова или включи/выключи Bluetooth, если проблема не исчезнет.</string>
@@ -192,7 +192,7 @@
     <string name="bonding_failed_permissions">Сопряжение не удалось. Дай соседнему устройству разрешения и попробуй снова.</string>
     <string name="bonding_failed_retry">Сопряжение не завершилось. Попробуй снова.</string>
     <string name="boot_reconnect_blocked_message">Разрешение на доступ к ближайшим устройствам выключено, поэтому к твоему радио нельзя подключиться через Bluetooth. Нажми, чтобы включить его снова.</string>
-    <string name="boot_reconnect_blocked_title">Meshtastic не может переподключиться</string>
+    <string name="boot_reconnect_blocked_title">MANTIS не может переподключиться</string>
     <string name="bottom_nav_settings">Настройки</string>
     <string name="busy_noise_floor">Busy floor</string>
     <plurals name="cache_limit_eviction_warning">
@@ -303,7 +303,7 @@
     <string name="chirpy_hop_tap_to_start">НАЖМИТЕ ДЛЯ НАЧАЛА</string>
     <string name="chirpy_hop_update_complete">Обновление завершено</string>
     <string name="chirpy_hop_update_interrupted">Обновление прервано</string>
-    <string name="chirpy_intro">Привет! 📡 Я Chirpy - твой помощник по Meshtastic на устройстве! Я могу помочь с настройкой, конфигурацией, устранением неполадок и советами по mesh-сетям. Чем я могу тебе помочь?</string>
+    <string name="chirpy_intro">Привет! 📡 Я Chirpy - твой помощник по MANTIS на устройстве! Я могу помочь с настройкой, конфигурацией, устранением неполадок и советами по mesh-сетям. Чем я могу тебе помочь?</string>
     <string name="chirpy_ready">Спроси Chirpy</string>
     <string name="chirpy_search_placeholder">Спроси о Meshtastic…</string>
     <string name="chirpy_suggested_pages_help">Вот несколько страниц документации, которые могут помочь:</string>
@@ -492,12 +492,12 @@
     <string name="description">Описание</string>
     <!-- DESKTOP -->
     <string name="desktop_board_opacity">%1$d%</string>
-    <string name="desktop_notification_title">Meshtastic</string>
+    <string name="desktop_notification_title">MANTIS</string>
     <string name="desktop_tray_quit">Выход</string>
-    <string name="desktop_tray_show">Показать Meshtastic</string>
+    <string name="desktop_tray_show">Показать MANTIS</string>
     <string name="desktop_tray_status_unread"> %1$d непрочитанное</string>
-    <string name="desktop_tray_tooltip">Meshtastic Desktop</string>
-    <string name="desktop_update_available_message">Meshtastic Desktop %1$s готов к загрузке.</string>
+    <string name="desktop_tray_tooltip">MANTIS</string>
+    <string name="desktop_update_available_message">MANTIS %1$s готов к загрузке.</string>
     <string name="desktop_update_available_title">Доступно обновление приложения</string>
     <string name="desktop_update_download">Загрузить обновление %1$s</string>
     <string name="details">Подробности</string>
@@ -1053,7 +1053,7 @@
     <string name="label_print_length">Длина этикетки</string>
     <string name="label_print_length_mm">%1$d мм</string>
     <string name="label_print_none_found">Принтер не найден. Включи принтер и повтори поиск.</string>
-    <string name="label_print_permission">Meshtastic требуется разрешение Bluetooth для поиска принтера.</string>
+    <string name="label_print_permission">MANTIS требуется разрешение Bluetooth для поиска принтера.</string>
     <string name="label_print_pin">PIN</string>
     <string name="label_print_pin_warning">QR-код на этой этикетке содержит PIN-код для подключения ноды. Любой, кто его сканирует, может подключиться к ноде.</string>
     <string name="label_print_print">Печать</string>
@@ -1095,7 +1095,7 @@
     <string name="live_update_no_nodes">Нет нод для отслеживания</string>
     <string name="live_update_nodes_online">%1$d из %2$d нод онлайн</string>
     <string name="live_update_off_summary">Показать сеть или одну ноду в строке состояния и шторке уведомлений</string>
-    <string name="live_update_promotion_off">Живые обновления отключены для Meshtastic в системных настройках</string>
+    <string name="live_update_promotion_off">Живые обновления отключены для MANTIS в системных настройках</string>
     <string name="live_update_search_nodes">Поиск нод</string>
     <string name="live_update_signal">SNR %1$s, RSSI %2$s</string>
     <string name="live_update_start">Запуск</string>
@@ -1122,8 +1122,8 @@
     <string name="local_mbtiles_file">Локальный файл MBTiles</string>
     <string name="local_network_permission">Доступ к локальной сети</string>
     <string name="local_network_permission_blocked_rationale">Доступ к локальной сети выключен, и Android больше не будет спрашивать. Радио в вашей Wi-Fi сети не может быть найдено или доступно, пока вы не включите его в настройках приложения. Радио через публичный адрес или VPN не затронуто.</string>
-    <string name="local_network_permission_denied_hint">Доступ к локальной сети для Meshtastic выключен. Если это радиоустройство в твоей локальной сети, подключение не удастся, пока не разрешишь доступ к локальной сети в системных настройках.</string>
-    <string name="local_network_permission_rationale">Meshtastic нужен доступ к локальной сети, чтобы находить и подключаться к радиостанциям в твоей Wi-Fi. Он ищет только в сети, к которой ты уже подключен. Без этого радиостанцию в твоей Wi-Fi нельзя будет найти даже по её адресу; радиостанции с публичным адресом или через VPN это не касается.</string>
+    <string name="local_network_permission_denied_hint">Доступ к локальной сети для MANTIS выключен. Если это радиоустройство в твоей локальной сети, подключение не удастся, пока не разрешишь доступ к локальной сети в системных настройках.</string>
+    <string name="local_network_permission_rationale">MANTIS нужен доступ к локальной сети, чтобы находить и подключаться к радиостанциям в твоей Wi-Fi. Он ищет только в сети, к которой ты уже подключен. Без этого радиостанцию в твоей Wi-Fi нельзя будет найти даже по её адресу; радиостанции с публичным адресом или через VPN это не касается.</string>
     <string name="local_stats_bad">Плохие: %1$d</string>
     <string name="local_stats_battery">Батарея: %1$d</string>
     <string name="local_stats_diagnostics_prefix">Диагностика: %1$s</string>
@@ -1142,8 +1142,8 @@
     <string name="location_permission">Доступ к местоположению</string>
     <string name="location_permission_blocked_notice">Доступ к местоположению отключен, и Android больше не будет спрашивать. Включи его в настройках приложения, когда захочешь снова пользоваться картой и делиться местоположением.</string>
     <string name="location_permission_blocked_toast">Разрешение на определение местоположения выключено. Включи его в настройках приложения, чтобы поделиться своей позицией.</string>
-    <string name="location_permission_denied_notice">Без доступа к местоположению карта не покажет где ты находишься, и Meshtastic не сможет делиться твоей позицией в сети. Всё остальное будет работать, и ты сможешь включить это позже.</string>
-    <string name="location_permission_rationale">Meshtastic использует твоё местоположение, чтобы показать тебя на карте, измерять расстояние до нод и — только если ты включишь эту функцию — делиться своим местоположением с сетью. Отказ от этого ничего другого не ломает.</string>
+    <string name="location_permission_denied_notice">Без доступа к местоположению карта не покажет где ты находишься, и MANTIS не сможет делиться твоей позицией в сети. Всё остальное будет работать, и ты сможешь включить это позже.</string>
+    <string name="location_permission_rationale">MANTIS использует твоё местоположение, чтобы показать тебя на карте, измерять расстояние до нод и — только если ты включишь эту функцию — делиться своим местоположением с сетью. Отказ от этого ничего другого не ломает.</string>
     <string name="location_precise_blocked_toast">Точное местоположение отключено. Включи точное местоположение в настройках приложения, чтобы поделиться им.</string>
     <string name="location_precise_rationale">Распространение твоей позиции в сети требует точного расположения, поэтому другие ноды видят, где ты находишься вместо сплошной площади. Когда Android спрашивает, выбери точность. Карта и все остальное продолжают работать с приблизительным местоположением.</string>
     <string name="location_sharing">Поделиться местоположением</string>
@@ -1409,7 +1409,7 @@
     <string name="meshtastic_reactions_notifications">Уведомления о реакции</string>
     <string name="meshtastic_reactions_notifications_description">Эмодзи реакции на сообщения.</string>
     <string name="meshtastic_service_notifications">Служебные уведомления</string>
-    <string name="meshtastic_service_notifications_description">Показывает соединение с твоим радио, пока Meshtastic работает в фоне.</string>
+    <string name="meshtastic_service_notifications_description">Показывает соединение с твоим радио, пока MANTIS работает в фоне.</string>
     <string name="meshtastic_waypoints_notifications">Уведомления о путевых точках</string>
     <string name="meshtastic_waypoints_notifications_description">Путевые точки распределялись по сети, и географическим перекрёсткам.</string>
     <!-- MESSAGE -->
@@ -1689,9 +1689,9 @@
     <!-- NOTIFICATION -->
     <string name="notification_group_mesh">Меш</string>
     <string name="notification_permission_blocked_notice">Уведомления отключены, и Android больше не будет спрашивать. Включи их в настройках приложения, чтобы получать оповещения о новых сообщениях и тревогах.</string>
-    <string name="notification_permission_denied_notice">Без уведомлений Meshtastic не сможет оповещать тебя о новых сообщениях, новых нодах или низком заряде батареи, когда приложение работает в фоновом режиме.</string>
-    <string name="notification_permission_rationale">Уведомления — это способ, которым Meshtastic связывается с тобой, когда приложение закрыто(в фоне): новые сообщения, обнаруженные ноды и низкий заряд батареи радио. Если ты откажешься, больше ничего не изменится.</string>
-    <string name="notification_permissions_description">Meshtastic использует уведомления, чтобы держать вас в курсе новых сообщений и других важных событий. Вы можете обновить разрешения уведомлений в любое время из настроек.</string>
+    <string name="notification_permission_denied_notice">Без уведомлений MANTIS не сможет оповещать тебя о новых сообщениях, новых нодах или низком заряде батареи, когда приложение работает в фоновом режиме.</string>
+    <string name="notification_permission_rationale">Уведомления — это способ, которым MANTIS связывается с тобой, когда приложение закрыто(в фоне): новые сообщения, обнаруженные ноды и низкий заряд батареи радио. Если ты откажешься, больше ничего не изменится.</string>
+    <string name="notification_permissions_description">MANTIS использует уведомления, чтобы держать вас в курсе новых сообщений и других важных событий. Вы можете обновить разрешения уведомлений в любое время из настроек.</string>
     <string name="notification_reaction_to">%1$s к %2$s”</string>
     <!-- NOTIFICATIONS -->
     <string name="notifications_for_channel_and_direct_messages">Уведомления для каналов и личных сообщений.</string>
@@ -1759,7 +1759,7 @@
     <string name="permission_local_network_summary">Поиск радиоустройств в твоей сети Wi-Fi</string>
     <string name="permission_location_summary">Показывать твоё местоположение на карте и делиться им с mesh-сетью</string>
     <string name="permission_location_summary_pre31">Найди своё радио по Bluetooth, отметь себя на карте и поделите своим местоположением с mesh-сетью</string>
-    <string name="permission_missing_31">Meshtastic требует разрешение на поиск и подключение к устройствам через Bluetooth. Вы можете отключить его, когда он не используется.</string>
+    <string name="permission_missing_31">MANTIS требует разрешение на поиск и подключение к устройствам через Bluetooth. Вы можете отключить его, когда он не используется.</string>
     <string name="permission_missing_pre31">В этой версии Android одно разрешение на местоположение охватывает две вещи: оно позволяет сканировать Bluetooth и отображает тебя на карте. Совместное использование твоей позиции остаётся выключенным, пока ты сам его не включишь.</string>
     <string name="permission_nearby_devices_summary">Найти и подключиться к ноде через Bluetooth</string>
     <string name="permission_notifications_summary">Оповещать о сообщениях, новых нодах и низком заряде батареи</string>
@@ -2133,12 +2133,12 @@
     <string name="share_channels">Поделиться каналами</string>
     <string name="share_channels_add_hint">Добавление сохраняет свои настройки каналов и LoRa и добавляет твои.</string>
     <string name="share_channels_replace_hint">Замена перезаписывает каждый канал на их радиостанции твоими и применяет твои настройки LoRa.</string>
-    <string name="share_channels_subject">Каналы Meshtastic</string>
+    <string name="share_channels_subject">Каналы MANTIS</string>
     <string name="share_connected_node">Поделиться подключенной нодой</string>
     <string name="share_contact">Отправить контакт</string>
-    <string name="share_contact_subject">Контакт Meshtastic</string>
+    <string name="share_contact_subject">Контакт MANTIS</string>
     <string name="share_location">Поделиться геопозицией</string>
-    <string name="share_qr_subtext">Отсканируй этот код с помощью приложения Meshtastic на другом устройстве, чтобы добавить его туда.</string>
+    <string name="share_qr_subtext">Отсканируй этот код с помощью приложения MANTIS на другом устройстве, чтобы добавить его туда.</string>
     <string name="share_to">Поделиться…</string>
     <string name="share_your_location_in_real_time">Делитесь своим местоположением в режиме реального времени и поддерживайте работу группы с функциями GPS.</string>
     <string name="shared_contact_no_public_key">У этого контакта нет публичного ключа, поэтому его нельзя импортировать. Контакт без ключа стирает любой ключ, который твоя радиостанция уже хранит для этой ноды. Попроси отправителя снова поделиться им, когда его нода обменяется ключами.</string>
@@ -2254,7 +2254,7 @@
     <string name="tak_server_channel">Меш-канал TAK</string>
     <string name="tak_server_channel_desc">Канал Meshtastic используется для исходящего трафика TAK</string>
     <string name="tak_server_channel_option">%1$d: %2$s</string>
-    <string name="tak_server_client_rejected">Клиенту TAK было отказано в доступе, поскольку его сертификат не принадлежит данной установке. В ATAK удали старое подключение к серверу Meshtastic, затем снова экспортируй пакет данных и импортируй его.</string>
+    <string name="tak_server_client_rejected">Клиенту TAK было отказано в доступе, поскольку его сертификат не принадлежит данной установке. В ATAK удали старое подключение к серверу MANTIS, затем снова экспортируй пакет данных и импортируй его.</string>
     <string name="tak_server_enabled">Включить локальный сервер TAK</string>
     <string name="tak_server_enabled_desc">Запускает локальный TLS-сервер на порту 8089 для подключений ATAK</string>
     <string name="tak_server_export_data_package_desc">Создать .zip для подключения ATAK к этому серверу</string>
@@ -2281,7 +2281,7 @@
     <string name="tak_server_status_not_running">TAK-сервер не запущен</string>
     <string name="tak_server_status_off">Выкл</string>
     <string name="tak_server_status_starting">Запуск TAK-сервера</string>
-    <string name="tak_server_status_unavailable">Локальный TAK-сервер доступен в Meshtastic для Android</string>
+    <string name="tak_server_status_unavailable">Локальный TAK-сервер доступен в MANTIS для Android</string>
     <string name="tak_server_status_waiting">Прослушивание 127.0.0.1:8089 — ожидание ATAK</string>
     <string name="tak_server_test_card_title">Сетевой тест TAK (Отладка)</string>
     <string name="tak_server_test_idle">Отправить все %1$d тестовых приспособлений в сеть</string>
@@ -2442,7 +2442,7 @@
     <string name="waypoint_new">Установить путевую точку</string>
     <string name="waypoint_received">Принята путевая точка: %1$s</string>
     <!-- WEB -->
-    <string name="web_database_moved">Теперь Meshtastic открыт в другой вкладке.</string>
+    <string name="web_database_moved">Теперь MANTIS открыт в другой вкладке.</string>
     <string name="web_database_use_here">Использовать здесь</string>
     <string name="website">Веб-сайт</string>
     <!-- WEBSOCKET -->

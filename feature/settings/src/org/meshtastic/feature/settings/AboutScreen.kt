@@ -54,6 +54,9 @@ import org.meshtastic.core.resources.documentation
 import org.meshtastic.core.resources.github_repository
 import org.meshtastic.core.resources.license
 import org.meshtastic.core.resources.license_notice
+import org.meshtastic.core.resources.mantis_modification_notice
+import org.meshtastic.core.resources.mantis_trademark_notice
+import org.meshtastic.core.resources.mantis_upstream_source
 import org.meshtastic.core.resources.need_hardware
 import org.meshtastic.core.resources.need_hardware_description
 import org.meshtastic.core.resources.project_information
@@ -77,7 +80,8 @@ private val DEVICE_IMAGE_WIDTH = 110.dp
 private val DEVICE_IMAGE_HEIGHT = 130.dp
 
 private const val HARDWARE_URL = "https://meshtastic.org/#hardware"
-private const val GITHUB_REPO_URL = "https://github.com/meshtastic/Meshtastic-Android"
+private const val GITHUB_REPO_URL = "https://github.com/zvx-echo6/mantis"
+private const val UPSTREAM_REPO_URL = "https://github.com/meshtastic/Meshtastic-Android"
 private const val WEBSITE_URL = "https://meshtastic.org"
 private const val DOCS_URL = "https://meshtastic.org/docs/getting-started"
 private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
@@ -141,6 +145,12 @@ fun AboutScreen(
                 onOpenWebsite = { uriHandler.openUri(WEBSITE_URL) },
                 onOpenDocs = { uriHandler.openUri(DOCS_URL) },
                 onOpenLicense = { uriHandler.openUri(LICENSE_URL) },
+            )
+            ListItem(
+                text = stringResource(Res.string.mantis_upstream_source),
+                leadingIcon = MeshtasticIcons.Code,
+                trailingIcon = MeshtasticIcons.ChevronRight,
+                onClick = { uriHandler.openUri(UPSTREAM_REPO_URL) },
             )
             CopyrightFooter()
         }
@@ -227,6 +237,18 @@ private fun CopyrightFooter(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        Text(
+            text = stringResource(Res.string.mantis_modification_notice),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(Res.string.mantis_trademark_notice),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+        )
         Text(
             text = stringResource(Res.string.copyright_notice),
             modifier = Modifier.fillMaxWidth(),

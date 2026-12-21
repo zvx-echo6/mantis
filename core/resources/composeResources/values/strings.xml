@@ -99,12 +99,12 @@
     <string name="app_database_backup_no_device">Connect to a radio first. There is no app data to back up or restore yet.</string>
     <string name="app_database_backup_saved">Backup saved.</string>
     <string name="app_database_restore_confirmation">Restoring replaces this radio's messages and nodes stored in the app with the contents of the backup. The change takes effect after you restart the app and reconnect to this radio.</string>
-    <string name="app_database_restore_confirmation_all_radios">Restoring replaces the messages and nodes of every radio stored in this browser with the contents of the backup. The change takes effect when Meshtastic reloads.</string>
+    <string name="app_database_restore_confirmation_all_radios">Restoring replaces the messages and nodes of every radio stored in this browser with the contents of the backup. The change takes effect when MANTIS reloads.</string>
     <string name="app_database_restore_corrupt">That backup is damaged or incomplete.</string>
     <string name="app_database_restore_failed">Could not read the backup.</string>
     <string name="app_database_restore_not_backup">That file is not an app data backup.</string>
     <string name="app_database_restore_staged">Backup accepted. Restart the app and reconnect to this radio to finish restoring.</string>
-    <string name="app_database_restore_staged_reload">Backup accepted. Reload Meshtastic to finish restoring. If it is open in other tabs, close them first.</string>
+    <string name="app_database_restore_staged_reload">Backup accepted. Reload MANTIS to finish restoring. If it is open in other tabs, close them first.</string>
     <string name="app_database_restore_wrong_version">That backup is from a different app version (database version %1$d, this app uses %2$d).</string>
     <string name="app_functions_get_channel_info">Get channel info</string>
     <string name="app_functions_get_device_status">Get device status</string>
@@ -177,11 +177,11 @@
     <string name="bluetooth_permission_blocked_rationale">Nearby devices access is off and Android will not ask again. Turn it on in app settings to scan and connect over Bluetooth.</string>
     <string name="bluetooth_permission_blocked_rationale_pre31">Location permission is off and Android will not ask again. Turn it on in app settings to scan and connect over Bluetooth.</string>
     <string name="bluetooth_permission_browser">Your browser asks which radio to use each time you connect over Bluetooth or USB, so there is nothing to allow now. Bluetooth works in Chrome, Edge and Opera.</string>
-    <string name="bluetooth_permission_denied_notice">Without Nearby devices access, Meshtastic cannot find or connect to your radio over Bluetooth. You can still connect over Wi-Fi or USB.</string>
-    <string name="bluetooth_permission_denied_notice_pre31">Without Location permission, Android blocks Bluetooth scanning, so Meshtastic cannot find your radio. You can still connect over Wi-Fi or USB.</string>
-    <string name="bluetooth_permission_rationale">Meshtastic needs Nearby devices access to find your radio and connect to it. It is used only to talk to your own devices, never to work out where you are. Without it, Bluetooth is unavailable — Wi-Fi and USB still work.</string>
-    <string name="bluetooth_permission_rationale_pre31">Meshtastic needs Location permission because this version of Android treats Bluetooth scanning as a location capability. Your position is never read or shared for this. Without it, Bluetooth is unavailable — Wi-Fi and USB still work.</string>
-    <string name="bluetooth_permission_ungated">Meshtastic connects to your radio over Bluetooth, USB or the network, and there is nothing to allow now.</string>
+    <string name="bluetooth_permission_denied_notice">Without Nearby devices access, MANTIS cannot find or connect to your radio over Bluetooth. You can still connect over Wi-Fi or USB.</string>
+    <string name="bluetooth_permission_denied_notice_pre31">Without Location permission, Android blocks Bluetooth scanning, so MANTIS cannot find your radio. You can still connect over Wi-Fi or USB.</string>
+    <string name="bluetooth_permission_rationale">MANTIS needs Nearby devices access to find your radio and connect to it. It is used only to talk to your own devices, never to work out where you are. Without it, Bluetooth is unavailable — Wi-Fi and USB still work.</string>
+    <string name="bluetooth_permission_rationale_pre31">MANTIS needs Location permission because this version of Android treats Bluetooth scanning as a location capability. Your position is never read or shared for this. Without it, Bluetooth is unavailable — Wi-Fi and USB still work.</string>
+    <string name="bluetooth_permission_ungated">MANTIS connects to your radio over Bluetooth, USB or the network, and there is nothing to allow now.</string>
     <string name="bluetooth_scan_location_services_disabled">Location services are off. Turn them on to scan for nearby devices.</string>
     <string name="bluetooth_scan_missing_permission">Bluetooth scan needs permission. Grant the Nearby devices (or Location) permission to find devices.</string>
     <string name="bluetooth_scan_start_failed">Bluetooth scan couldn't start. Try again, or toggle Bluetooth if the problem continues.</string>
@@ -192,7 +192,7 @@
     <string name="bonding_failed_permissions">Pairing failed. Grant nearby device permissions and try again.</string>
     <string name="bonding_failed_retry">Pairing did not complete. Try pairing again.</string>
     <string name="boot_reconnect_blocked_message">Nearby devices permission is off, so your radio cannot be reached over Bluetooth. Tap to turn it back on.</string>
-    <string name="boot_reconnect_blocked_title">Meshtastic can't reconnect</string>
+    <string name="boot_reconnect_blocked_title">MANTIS can't reconnect</string>
     <string name="bottom_nav_settings">Settings</string>
     <string name="busy_noise_floor">Busy floor</string>
     <plurals name="cache_limit_eviction_warning">
@@ -294,7 +294,7 @@
     <string name="chirpy_hop_tap_to_start">TAP TO START</string>
     <string name="chirpy_hop_update_complete">Update complete</string>
     <string name="chirpy_hop_update_interrupted">Update interrupted</string>
-    <string name="chirpy_intro">Hey there! 📡 I'm Chirpy, your on-device Meshtastic assistant! I can help with setup, configuration, troubleshooting, and mesh networking tips. What can I help you with?</string>
+    <string name="chirpy_intro">Hey there! 📡 I'm Chirpy, your on-device MANTIS assistant! I can help with setup, configuration, troubleshooting, and mesh networking tips. What can I help you with?</string>
     <string name="chirpy_ready">Ask Chirpy</string>
     <string name="chirpy_search_placeholder">Ask about Meshtastic…</string>
     <string name="chirpy_suggested_pages_help">Here are some documentation pages that might help:</string>
@@ -487,13 +487,13 @@
     <string name="desktop_menu_open_map">Open Map in New Window</string>
     <string name="desktop_menu_pin_board">Pin board</string>
     <string name="desktop_menu_window">Window</string>
-    <string name="desktop_notification_title">Meshtastic</string>
+    <string name="desktop_notification_title">MANTIS</string>
     <string name="desktop_tray_quit">Quit</string>
-    <string name="desktop_tray_show">Show Meshtastic</string>
+    <string name="desktop_tray_show">Show MANTIS</string>
     <string name="desktop_tray_status_battery">Battery %1$d%</string>
     <string name="desktop_tray_status_unread">%1$d unread</string>
-    <string name="desktop_tray_tooltip">Meshtastic Desktop</string>
-    <string name="desktop_update_available_message">Meshtastic Desktop %1$s is ready to download.</string>
+    <string name="desktop_tray_tooltip">MANTIS</string>
+    <string name="desktop_update_available_message">MANTIS %1$s is ready to download.</string>
     <string name="desktop_update_available_title">App update available</string>
     <string name="desktop_update_download">Download update %1$s</string>
     <string name="details">Details</string>
@@ -1020,7 +1020,7 @@
         <item quantity="one">%1$d node heard</item>
         <item quantity="other">%1$d nodes heard</item>
     </plurals>
-    <string name="glasses_status_not_connected">Not connected to a radio. Open Meshtastic on your phone to connect.</string>
+    <string name="glasses_status_not_connected">Not connected to a radio. Open MANTIS on your phone to connect.</string>
     <string name="glasses_status_sentence">%1$s, %2$s</string>
     <string name="good">Good</string>
     <string name="gpio">GPIO</string>
@@ -1086,7 +1086,7 @@
     <string name="intro_distance_filters_description">Filter the node list and mesh map by distance from you.</string>
     <string name="intro_distance_measurements_description">Show how far you are from other Meshtastic nodes that share their position.</string>
     <string name="intro_location">Location</string>
-    <string name="intro_location_description">Meshtastic uses your location for the features below. You can change this at any time.</string>
+    <string name="intro_location_description">MANTIS uses your location for the features below. You can change this at any time.</string>
     <string name="intro_map_location_description">Shows where you are on the mesh map.</string>
     <string name="intro_share_location_description">Use this device's location as your node's position, in place of a GPS on the node.</string>
     <string name="intro_show">Show Introduction</string>
@@ -1134,7 +1134,7 @@
     <string name="label_print_error_other">The printer stopped with error 0x%1$s.</string>
     <string name="label_print_error_rejected">The printer refused the print. Try again.</string>
     <string name="label_print_error_scan_busy">The phone is limiting Bluetooth searches. Try again in a moment.</string>
-    <string name="label_print_error_unsupported">This printer doesn't support printing from Meshtastic.</string>
+    <string name="label_print_error_unsupported">This printer doesn't support printing from MANTIS.</string>
     <string name="label_print_error_wrong_roll">The printer rejected this label roll.</string>
     <string name="label_print_ethernet">Ethernet</string>
     <string name="label_print_include_pin">Include the pairing PIN</string>
@@ -1143,7 +1143,7 @@
     <string name="label_print_length_round">%1$d mm round</string>
     <string name="label_print_name_tag_title">Print name tag</string>
     <string name="label_print_none_found">No printer found. Turn the printer on and search again.</string>
-    <string name="label_print_permission">Meshtastic needs Bluetooth permission to find the printer.</string>
+    <string name="label_print_permission">MANTIS needs Bluetooth permission to find the printer.</string>
     <string name="label_print_pin">PIN</string>
     <string name="label_print_pin_warning">This label's QR code carries the node's pairing PIN. Anyone who scans it can pair with the node.</string>
     <string name="label_print_preview_channel">Channel label preview for %1$s</string>
@@ -1203,7 +1203,7 @@
     <string name="live_update_no_nodes">No nodes to track</string>
     <string name="live_update_nodes_online">%1$d of %2$d nodes online</string>
     <string name="live_update_off_summary">Show the mesh or one node in the status bar and notification shade</string>
-    <string name="live_update_promotion_off">Live Updates are turned off for Meshtastic in system settings</string>
+    <string name="live_update_promotion_off">Live Updates are turned off for MANTIS in system settings</string>
     <string name="live_update_search_nodes">Search nodes</string>
     <string name="live_update_signal">SNR %1$s, RSSI %2$s</string>
     <string name="live_update_start">Start</string>
@@ -1230,8 +1230,8 @@
     <string name="local_mbtiles_file">Local MBTiles File</string>
     <string name="local_network_permission">Local network permission</string>
     <string name="local_network_permission_blocked_rationale">Local network access is off and Android will not ask again. A radio on your Wi-Fi cannot be found or reached until you turn it on in app settings. A radio on a public address or over a VPN is unaffected.</string>
-    <string name="local_network_permission_denied_hint">Local network access is turned off for Meshtastic. If this radio is on your local network, the connection will fail until you allow local network access in system settings.</string>
-    <string name="local_network_permission_rationale">Meshtastic needs local network access to find and reach radios on your Wi-Fi. It only looks on the network you are already connected to. Without it, a radio on your Wi-Fi cannot be reached even by typing its address; a radio on a public address or over a VPN is unaffected.</string>
+    <string name="local_network_permission_denied_hint">Local network access is turned off for MANTIS. If this radio is on your local network, the connection will fail until you allow local network access in system settings.</string>
+    <string name="local_network_permission_rationale">MANTIS needs local network access to find and reach radios on your Wi-Fi. It only looks on the network you are already connected to. Without it, a radio on your Wi-Fi cannot be reached even by typing its address; a radio on a public address or over a VPN is unaffected.</string>
     <string name="local_stats_bad">Bad %1$d</string>
     <string name="local_stats_battery">Battery: %1$d%</string>
     <string name="local_stats_diagnostics_prefix">Diagnostics: %1$s</string>
@@ -1250,8 +1250,8 @@
     <string name="location_permission">Location permission</string>
     <string name="location_permission_blocked_notice">Location access is turned off and Android will not ask again. Turn it on in app settings whenever you want the map and position sharing back.</string>
     <string name="location_permission_blocked_toast">Location permission is off. Turn it on in app settings to share your position.</string>
-    <string name="location_permission_denied_notice">Without location access, the map will not show where you are and Meshtastic cannot share your position with the mesh. Everything else keeps working, and you can turn it on later.</string>
-    <string name="location_permission_rationale">Meshtastic uses your location to place you on the map, measure distance to nodes, and — only if you turn it on — share your position with the mesh. Declining leaves everything else working.</string>
+    <string name="location_permission_denied_notice">Without location access, the map will not show where you are and MANTIS cannot share your position with the mesh. Everything else keeps working, and you can turn it on later.</string>
+    <string name="location_permission_rationale">MANTIS uses your location to place you on the map, measure distance to nodes, and — only if you turn it on — share your position with the mesh. Declining leaves everything else working.</string>
     <string name="location_precise_blocked_toast">Precise location is off. Turn on Use precise location in app settings to share your position.</string>
     <string name="location_precise_rationale">Sharing your position with the mesh needs precise location, so other nodes see where you are rather than a rough area. When Android asks, choose Precise. The map and everything else keep working with approximate location.</string>
     <string name="location_sharing">Location Sharing</string>
@@ -1329,6 +1329,9 @@
     <string name="manage_custom_tile_sources">Manage Custom Tile Sources</string>
     <string name="manage_map_layers">Manage Map Layers</string>
     <string name="managed_mode_recovery">If every admin key is lost, a managed node can't be changed. The only way back is to erase it with the web flasher at https://flasher.meshtastic.org.</string>
+    <string name="mantis_modification_notice">MANTIS is an independent version of Meshtastic® Android, modified by Echo6 starting December 20, 2026. Licensed under GPL-3.0-or-later.</string>
+    <string name="mantis_trademark_notice">Meshtastic® is a registered trademark of Meshtastic LLC. MANTIS is not affiliated with or endorsed by the Meshtastic project.</string>
+    <string name="mantis_upstream_source">Original Android source</string>
     <string name="manual_position_request">Manual position request required</string>
     <!-- MAP -->
     <string name="map">Mesh Map</string>
@@ -1531,7 +1534,7 @@
     <string name="meshtastic_reactions_notifications">Reaction notifications</string>
     <string name="meshtastic_reactions_notifications_description">Emoji reactions to messages.</string>
     <string name="meshtastic_service_notifications">Service notifications</string>
-    <string name="meshtastic_service_notifications_description">Shows the connection to your radio while Meshtastic runs in the background.</string>
+    <string name="meshtastic_service_notifications_description">Shows the connection to your radio while MANTIS runs in the background.</string>
     <string name="meshtastic_waypoints_notifications">Waypoint notifications</string>
     <string name="meshtastic_waypoints_notifications_description">Waypoints shared on the mesh, and geofence crossings.</string>
     <!-- MESSAGE -->
@@ -1712,7 +1715,7 @@
     <string name="navigate_into_label">Navigate Into</string>
     <string name="nearby_devices_permission">Nearby devices permission</string>
     <string name="need_hardware">Need Hardware?</string>
-    <string name="need_hardware_description">Meshtastic requires a compatible device. Our backers and partners offer ready-to-use hardware. Here are some of the most popular options.</string>
+    <string name="need_hardware_description">MANTIS connects to compatible radios. Here are some popular models.</string>
     <!-- NEIGHBOR -->
     <string name="neighbor_count">Neighbors</string>
     <string name="neighbor_count_description">How many nodes this node heard directly, as it reported them.</string>
@@ -1839,12 +1842,12 @@
     <!-- NOTIFICATION -->
     <string name="notification_group_mesh">Mesh</string>
     <string name="notification_permission_blocked_notice">Notifications are turned off and Android will not ask again. Turn them on in app settings to hear about new messages and alerts.</string>
-    <string name="notification_permission_denied_notice">Without notifications, Meshtastic cannot alert you to new messages, new nodes, or a low battery while the app is in the background.</string>
-    <string name="notification_permission_rationale">Notifications are how Meshtastic reaches you when the app is not open: new messages, newly discovered nodes, and a radio running low on battery. Nothing else changes if you decline.</string>
-    <string name="notification_permissions_description">Meshtastic uses notifications to keep you updated on new messages and other important events. You can update your notification permissions at any time from settings.</string>
+    <string name="notification_permission_denied_notice">Without notifications, MANTIS cannot alert you to new messages, new nodes, or a low battery while the app is in the background.</string>
+    <string name="notification_permission_rationale">Notifications are how MANTIS reaches you when the app is not open: new messages, newly discovered nodes, and a radio running low on battery. Nothing else changes if you decline.</string>
+    <string name="notification_permissions_description">MANTIS uses notifications to keep you updated on new messages and other important events. You can update your notification permissions at any time from settings.</string>
     <string name="notification_reaction_to">%1$s to “%2$s”</string>
     <!-- NOTIFICATIONS -->
-    <string name="notifications_blocked_by_browser">The browser is blocking notifications from Meshtastic. Allow them in the browser's site settings.</string>
+    <string name="notifications_blocked_by_browser">The browser is blocking notifications from MANTIS. Allow them in the browser's site settings.</string>
     <string name="notifications_for_channel_and_direct_messages">Notifications for channel and direct messages.</string>
     <string name="notifications_for_low_battery_alerts">Notifications for low battery alerts for the connected device.</string>
     <string name="notifications_for_newly_discovered_nodes">Notifications for newly discovered nodes.</string>
@@ -1878,7 +1881,7 @@
     <string name="open_location_settings">Open location settings</string>
     <string name="open_settings">Open settings</string>
     <string name="open_source_libraries">Open Source Libraries</string>
-    <string name="open_source_libraries_intro">Meshtastic is built with the following open source libraries. Select any library to view its license.</string>
+    <string name="open_source_libraries_intro">MANTIS is built with the following open source libraries. Select any library to view its license.</string>
     <string name="open_wifi_settings">Open Wi-Fi settings</string>
     <string name="options">Options</string>
     <string name="orient_north">Orient north</string>
@@ -1916,7 +1919,7 @@
     <string name="permission_local_network_summary">Find radios on your Wi-Fi network</string>
     <string name="permission_location_summary">Show your position on the map and share it with the mesh</string>
     <string name="permission_location_summary_pre31">Find your radio over Bluetooth, place you on the map, and share your position with the mesh</string>
-    <string name="permission_missing_31">Meshtastic needs "Nearby devices" permissions enabled to find and connect to devices via Bluetooth. You can disable when not in use.</string>
+    <string name="permission_missing_31">MANTIS needs "Nearby devices" permissions enabled to find and connect to devices via Bluetooth. You can disable when not in use.</string>
     <string name="permission_missing_pre31">On this version of Android, one Location permission covers two things: it is what unlocks Bluetooth scanning, and it places you on the mesh map. Sharing your position with the mesh stays off until you turn it on yourself.</string>
     <string name="permission_nearby_devices_summary">Find and connect to your radio over Bluetooth</string>
     <string name="permission_notifications_summary">Alert you to messages, new nodes and low battery</string>
@@ -2322,12 +2325,12 @@
     <string name="share_channels">Share Channels</string>
     <string name="share_channels_add_hint">Add keeps their channels and LoRa settings and appends yours.</string>
     <string name="share_channels_replace_hint">Replace overwrites every channel on their radio with yours and applies your LoRa settings.</string>
-    <string name="share_channels_subject">Meshtastic channels</string>
+    <string name="share_channels_subject">MANTIS channels</string>
     <string name="share_connected_node">Share Connected Node</string>
     <string name="share_contact">Share Contact</string>
-    <string name="share_contact_subject">Meshtastic contact</string>
+    <string name="share_contact_subject">MANTIS contact</string>
     <string name="share_location">Share Location</string>
-    <string name="share_qr_subtext">Scan this code with another device's Meshtastic app to add it there.</string>
+    <string name="share_qr_subtext">Scan this code with MANTIS or another compatible app.</string>
     <string name="share_to">Share to…</string>
     <string name="share_your_location_in_real_time">Share your location in real-time and keep your group coordinated with integrated GPS features.</string>
     <string name="shared_contact_no_public_key">This contact has no public key, so it cannot be imported. A contact without one clears any key your radio already holds for that node. Ask the sender to share it again once their node has exchanged keys.</string>
@@ -2443,7 +2446,7 @@
     <string name="tak_server_channel">TAK Mesh Channel</string>
     <string name="tak_server_channel_desc">Meshtastic channel used for outgoing TAK traffic</string>
     <string name="tak_server_channel_option">%1$d: %2$s</string>
-    <string name="tak_server_client_rejected">A TAK client was turned away because its certificate does not belong to this install. In ATAK, remove the old Meshtastic server connection, then export the data package again and import it.</string>
+    <string name="tak_server_client_rejected">A TAK client was turned away because its certificate does not belong to this install. In ATAK, remove the old MANTIS server connection, then export the data package again and import it.</string>
     <string name="tak_server_enabled">Enable Local TAK Server</string>
     <string name="tak_server_enabled_desc">Starts a local TLS server on port 8089 for ATAK connections</string>
     <string name="tak_server_export_data_package_desc">Generate .zip for ATAK to connect to this server</string>
@@ -2468,7 +2471,7 @@
     <string name="tak_server_status_not_running">TAK Server is not running</string>
     <string name="tak_server_status_off">Off</string>
     <string name="tak_server_status_starting">Starting TAK Server</string>
-    <string name="tak_server_status_unavailable">Local TAK Server is available in Meshtastic for Android</string>
+    <string name="tak_server_status_unavailable">Local TAK Server is available in MANTIS for Android</string>
     <string name="tak_server_status_waiting">Listening on 127.0.0.1:8089 — waiting for ATAK</string>
     <string name="tak_server_test_card_title">TAK Mesh Test (Debug)</string>
     <string name="tak_server_test_idle">Send all %1$d test fixtures to mesh</string>
@@ -2649,10 +2652,10 @@
     <!-- WEB -->
     <string name="web_bluetooth_unsupported">This browser has no Bluetooth access. Bluetooth works in Chrome, Edge and Opera on Windows, macOS, ChromeOS and Android, and on Linux with Chrome's experimental web platform features flag on.</string>
     <string name="web_database_asking_other_tab">Asking the other tab to let go…</string>
-    <string name="web_database_busy">Meshtastic is open in another tab. Close that tab and this one continues on its own.</string>
-    <string name="web_database_moved">Meshtastic is now open in another tab.</string>
-    <string name="web_database_other_tab_silent">The other tab did not answer. Close it, or every other Meshtastic tab, and this one continues on its own.</string>
-    <string name="web_database_unavailable">This browser does not let Meshtastic store its data here. Private windows often block it; try a regular window.</string>
+    <string name="web_database_busy">MANTIS is open in another tab. Close that tab and this one continues on its own.</string>
+    <string name="web_database_moved">MANTIS is now open in another tab.</string>
+    <string name="web_database_other_tab_silent">The other tab did not answer. Close it, or every other MANTIS tab, and this one continues on its own.</string>
+    <string name="web_database_unavailable">This browser does not let MANTIS store its data here. Private windows often block it; try a regular window.</string>
     <string name="web_database_use_here">Use here</string>
     <string name="web_serial_unsupported">This browser has no USB serial access. USB works in Chrome, Edge and Opera on a computer.</string>
     <string name="web_transports_unsupported">This browser has no Bluetooth or USB serial access, so it reaches a radio only over the network. Bluetooth and USB work in Chrome, Edge and Opera on a computer, and Bluetooth also in Chrome on Android.</string>
@@ -2673,7 +2676,7 @@
     <string name="websocket_slot_contested">The radio keeps dropping this WebSocket connection. Another app may be using it. Connect again to retry.</string>
     <string name="websocket_tls_failed">Couldn't open a secure connection to the radio. Radios use a self-signed certificate this app doesn't trust, so connect with ws:// instead of wss://.</string>
     <string name="weight">Weight</string>
-    <string name="what_is_meshtastic">What is Meshtastic?</string>
+    <string name="what_is_meshtastic">What is Meshtastic®?</string>
     <string name="what_is_meshtastic_description">An open source, off-grid, decentralized, mesh network that runs on affordable, low-power radios.</string>
     <!-- WIDGET -->
     <string name="widget_node_tracker_choose">Choose a node to track</string>
@@ -2795,7 +2798,7 @@
     <string name="xr_int_qr_denied">Allow room access to scan QR codes</string>
     <string name="xr_int_qr_join">Join the channel in view</string>
     <string name="xr_int_qr_scan">Scan QR codes in view</string>
-    <string name="xr_int_qr_unopened">Meshtastic can't open this code</string>
+    <string name="xr_int_qr_unopened">MANTIS can't open this code</string>
     <string name="xr_link_blocked">No line of sight</string>
     <string name="xr_link_clear">Clear</string>
     <string name="xr_link_details">%1$s · assumed %2$s MHz · estimated antenna heights</string>
@@ -2847,7 +2850,7 @@
     <string name="xr_showcase_show_app">Show app</string>
     <string name="xr_showcase_standing">Standing</string>
     <string name="xr_showcase_surfaces_denied">Without room access the showcase brings its own tables and wall.</string>
-    <string name="xr_showcase_title">Meshtastic Hardware Showcase</string>
+    <string name="xr_showcase_title">MANTIS Hardware Showcase</string>
     <string name="xr_table_anchor_desk">On desk</string>
     <string name="xr_table_coverage_chip">My coverage</string>
     <string name="xr_table_download_done">Area downloaded</string>

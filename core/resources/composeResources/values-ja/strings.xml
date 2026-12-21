@@ -97,12 +97,12 @@
     <string name="app_database_backup_no_device">先に無線機に接続してください。まだバックアップや復元するアプリのデータがありません。</string>
     <string name="app_database_backup_saved">バックアップを保存しました。</string>
     <string name="app_database_restore_confirmation">復元すると、アプリに保存されているこの無線機のメッセージとノードが、バックアップの内容に置き換わります。変更は、アプリを再起動してこの無線機に再接続した後に反映されます。</string>
-    <string name="app_database_restore_confirmation_all_radios">復元すると、このブラウザに保存されているすべての無線機のメッセージとノードが、バックアップの内容に置き換わります。変更は Meshtastic を再読み込みすると反映されます。</string>
+    <string name="app_database_restore_confirmation_all_radios">復元すると、このブラウザに保存されているすべての無線機のメッセージとノードが、バックアップの内容に置き換わります。変更は MANTIS を再読み込みすると反映されます。</string>
     <string name="app_database_restore_corrupt">そのバックアップは破損しているか、不完全です。</string>
     <string name="app_database_restore_failed">バックアップを読み込めませんでした。</string>
     <string name="app_database_restore_not_backup">そのファイルはアプリのデータのバックアップではありません。</string>
     <string name="app_database_restore_staged">バックアップを受け付けました。復元を完了するには、アプリを再起動してこの無線機に再接続してください。</string>
-    <string name="app_database_restore_staged_reload">バックアップを受け付けました。復元を完了するには、Meshtastic を再読み込みしてください。他のタブで開いている場合は、先にそれらを閉じてください。</string>
+    <string name="app_database_restore_staged_reload">バックアップを受け付けました。復元を完了するには、MANTIS を再読み込みしてください。他のタブで開いている場合は、先にそれらを閉じてください。</string>
     <string name="app_database_restore_wrong_version">そのバックアップは別のバージョンのアプリのものです（データベースのバージョン %1$d、このアプリは %2$d を使用）。</string>
     <string name="app_functions_get_channel_info">チャンネル情報を取得</string>
     <string name="app_functions_get_device_status">デバイスの状態を取得</string>
@@ -174,10 +174,10 @@
     <string name="bluetooth_permission_blocked_rationale">「付近のデバイス」へのアクセスがオフで、Android からはもう確認されません。Bluetooth でスキャンして接続するには、アプリの設定でオンにしてください。</string>
     <string name="bluetooth_permission_blocked_rationale_pre31">位置情報の権限がオフで、Android からはもう確認されません。Bluetooth でスキャンして接続するには、アプリの設定でオンにしてください。</string>
     <string name="bluetooth_permission_browser">Bluetooth または USB で接続するたびに、ブラウザがどの無線機を使うか確認するため、今許可するものはありません。Bluetooth は Chrome、Edge、Opera で使えます。</string>
-    <string name="bluetooth_permission_denied_notice">「付近のデバイス」へのアクセスがないと、Meshtastic は Bluetooth で無線機を見つけたり接続したりできません。Wi-Fi または USB では引き続き接続できます。</string>
-    <string name="bluetooth_permission_denied_notice_pre31">位置情報の権限がないと、Android が Bluetooth のスキャンをブロックするため、Meshtastic は無線機を見つけられません。Wi-Fi または USB では引き続き接続できます。</string>
-    <string name="bluetooth_permission_rationale">Meshtastic が無線機を見つけて接続するには、「付近のデバイス」へのアクセスが必要です。この権限は自分のデバイスとの通信にのみ使い、現在地の把握には使いません。許可しない場合、Bluetooth は使えませんが、Wi-Fi と USB は使えます。</string>
-    <string name="bluetooth_permission_rationale_pre31">このバージョンの Android では Bluetooth のスキャンが位置情報の機能として扱われるため、Meshtastic には位置情報の権限が必要です。そのためにあなたの位置が読み取られたり共有されたりすることはありません。許可しない場合、Bluetooth は使えませんが、Wi-Fi と USB は使えます。</string>
+    <string name="bluetooth_permission_denied_notice">「付近のデバイス」へのアクセスがないと、MANTIS は Bluetooth で無線機を見つけたり接続したりできません。Wi-Fi または USB では引き続き接続できます。</string>
+    <string name="bluetooth_permission_denied_notice_pre31">位置情報の権限がないと、Android が Bluetooth のスキャンをブロックするため、MANTIS は無線機を見つけられません。Wi-Fi または USB では引き続き接続できます。</string>
+    <string name="bluetooth_permission_rationale">MANTIS が無線機を見つけて接続するには、「付近のデバイス」へのアクセスが必要です。この権限は自分のデバイスとの通信にのみ使い、現在地の把握には使いません。許可しない場合、Bluetooth は使えませんが、Wi-Fi と USB は使えます。</string>
+    <string name="bluetooth_permission_rationale_pre31">このバージョンの Android では Bluetooth のスキャンが位置情報の機能として扱われるため、MANTIS には位置情報の権限が必要です。そのためにあなたの位置が読み取られたり共有されたりすることはありません。許可しない場合、Bluetooth は使えませんが、Wi-Fi と USB は使えます。</string>
     <string name="bluetooth_scan_location_services_disabled">位置情報サービスがオフです。近くのデバイスをスキャンするには、オンにしてください。</string>
     <string name="bluetooth_scan_missing_permission">Bluetooth のスキャンには権限が必要です。「近くのデバイス」（または位置情報）の権限を許可してください。</string>
     <string name="bluetooth_scan_start_failed">Bluetooth スキャンを開始できませんでした。もう一度お試しください。問題が続く場合は Bluetooth をオフ/オンしてください。</string>
@@ -187,7 +187,7 @@
     <string name="bonding_failed_permissions">ペアリングに失敗しました。付近のデバイスの権限を許可して、もう一度お試しください。</string>
     <string name="bonding_failed_retry">ペアリングが完了しませんでした。もう一度ペアリングしてください。</string>
     <string name="boot_reconnect_blocked_message">「付近のデバイス」の権限がオフのため、Bluetooth で無線機に接続できません。タップしてオンに戻してください。</string>
-    <string name="boot_reconnect_blocked_title">Meshtastic が再接続できません</string>
+    <string name="boot_reconnect_blocked_title">MANTIS が再接続できません</string>
     <string name="bottom_nav_settings">設定</string>
     <string name="busy_noise_floor">ビジーフロア</string>
     <plurals name="cache_limit_eviction_warning">
@@ -278,7 +278,7 @@
     <string name="chirpy_hop_tap_to_start">タップでスタート</string>
     <string name="chirpy_hop_update_complete">更新が完了しました</string>
     <string name="chirpy_hop_update_interrupted">更新が中断されました</string>
-    <string name="chirpy_intro">こんにちは！📡 私は Chirpy、あなたのデバイス上で動く Meshtastic アシスタントです！セットアップ、設定、トラブルシューティング、メッシュネットワークのヒントをお手伝いできます。何かお手伝いしましょうか？</string>
+    <string name="chirpy_intro">こんにちは！📡 私は Chirpy、あなたのデバイス上で動く MANTIS アシスタントです！セットアップ、設定、トラブルシューティング、メッシュネットワークのヒントをお手伝いできます。何かお手伝いしましょうか？</string>
     <string name="chirpy_ready">Chirpy に質問</string>
     <string name="chirpy_search_placeholder">Meshtastic について質問…</string>
     <string name="chirpy_suggested_pages_help">お役に立ちそうなドキュメントページはこちらです：</string>
@@ -458,12 +458,12 @@
     <string name="description">説明</string>
     <!-- DESKTOP -->
     <string name="desktop_board_opacity">%1$d%</string>
-    <string name="desktop_notification_title">Meshtastic</string>
+    <string name="desktop_notification_title">MANTIS</string>
     <string name="desktop_tray_quit">終了</string>
-    <string name="desktop_tray_show">Meshtastic を表示</string>
+    <string name="desktop_tray_show">MANTIS を表示</string>
     <string name="desktop_tray_status_unread">未読 %1$d 件</string>
-    <string name="desktop_tray_tooltip">Meshtastic デスクトップ</string>
-    <string name="desktop_update_available_message">Meshtastic デスクトップ %1$s をダウンロードできます。</string>
+    <string name="desktop_tray_tooltip">MANTIS デスクトップ</string>
+    <string name="desktop_update_available_message">MANTIS デスクトップ %1$s をダウンロードできます。</string>
     <string name="desktop_update_available_title">アプリの更新があります</string>
     <string name="desktop_update_download">更新 %1$s をダウンロード</string>
     <string name="details">詳細</string>
@@ -1075,7 +1075,7 @@
     <string name="label_print_error_other">プリンターがエラー 0x%1$s で停止しました。</string>
     <string name="label_print_error_rejected">プリンターが印刷を拒否しました。もう一度お試しください。</string>
     <string name="label_print_error_scan_busy">スマートフォンが Bluetooth の検索を制限しています。少し待ってから、もう一度お試しください。</string>
-    <string name="label_print_error_unsupported">このプリンターは Meshtastic からの印刷に対応していません。</string>
+    <string name="label_print_error_unsupported">このプリンターは MANTIS からの印刷に対応していません。</string>
     <string name="label_print_error_wrong_roll">プリンターがこのラベルロールを受け付けませんでした。</string>
     <string name="label_print_ethernet">Ethernet</string>
     <string name="label_print_include_pin">ペアリング PIN を含める</string>
@@ -1084,7 +1084,7 @@
     <string name="label_print_length_round">%1$d mm 丸型</string>
     <string name="label_print_name_tag_title">名札を印刷</string>
     <string name="label_print_none_found">プリンターが見つかりません。プリンターの電源を入れて、もう一度検索してください。</string>
-    <string name="label_print_permission">プリンターを見つけるには、Meshtastic に Bluetooth の権限が必要です。</string>
+    <string name="label_print_permission">プリンターを見つけるには、MANTIS に Bluetooth の権限が必要です。</string>
     <string name="label_print_pin">PIN</string>
     <string name="label_print_pin_warning">このラベルの QR コードには、ノードのペアリング PIN が含まれています。スキャンした人は誰でもノードとペアリングできます。</string>
     <string name="label_print_preview_channel">%1$s のチャンネルラベルのプレビュー</string>
@@ -1142,7 +1142,7 @@
     <string name="live_update_no_nodes">追跡するノードがありません</string>
     <string name="live_update_nodes_online">%2$d 台中 %1$d 台がオンライン</string>
     <string name="live_update_off_summary">ステータスバーと通知パネルに、メッシュまたは 1 台のノードを表示します</string>
-    <string name="live_update_promotion_off">システム設定で、Meshtastic のライブアップデートがオフになっています</string>
+    <string name="live_update_promotion_off">システム設定で、MANTIS のライブアップデートがオフになっています</string>
     <string name="live_update_search_nodes">ノードを検索</string>
     <string name="live_update_signal">SNR %1$s、RSSI %2$s</string>
     <string name="live_update_start">開始</string>
@@ -1169,8 +1169,8 @@
     <string name="local_mbtiles_file">ローカル MBTiles ファイル</string>
     <string name="local_network_permission">ローカルネットワークの権限</string>
     <string name="local_network_permission_blocked_rationale">ローカルネットワークへのアクセスがオフで、Android からはもう確認されません。アプリの設定でオンにするまで、Wi-Fi 上の無線機を見つけたり接続したりできません。公開アドレスや VPN 経由の無線機には影響しません。</string>
-    <string name="local_network_permission_denied_hint">Meshtastic のローカルネットワークへのアクセスがオフになっています。この無線機がローカルネットワーク上にある場合、システム設定でローカルネットワークへのアクセスを許可するまで接続に失敗します。</string>
-    <string name="local_network_permission_rationale">Meshtastic が Wi-Fi 上の無線機を見つけて接続するには、ローカルネットワークへのアクセスが必要です。すでに接続しているネットワーク内だけを探します。許可しない場合、Wi-Fi 上の無線機には、アドレスを入力しても接続できません。公開アドレスや VPN 経由の無線機には影響しません。</string>
+    <string name="local_network_permission_denied_hint">MANTIS のローカルネットワークへのアクセスがオフになっています。この無線機がローカルネットワーク上にある場合、システム設定でローカルネットワークへのアクセスを許可するまで接続に失敗します。</string>
+    <string name="local_network_permission_rationale">MANTIS が Wi-Fi 上の無線機を見つけて接続するには、ローカルネットワークへのアクセスが必要です。すでに接続しているネットワーク内だけを探します。許可しない場合、Wi-Fi 上の無線機には、アドレスを入力しても接続できません。公開アドレスや VPN 経由の無線機には影響しません。</string>
     <string name="local_stats_bad">不良 %1$d</string>
     <string name="local_stats_diagnostics_prefix">診断： %1$s</string>
     <string name="local_stats_dropped">ドロップされた %1$d</string>
@@ -1188,8 +1188,8 @@
     <string name="location_permission">位置情報の権限</string>
     <string name="location_permission_blocked_notice">位置情報へのアクセスがオフで、Android からはもう確認されません。マップと位置の共有を再び使いたいときは、アプリの設定でオンにしてください。</string>
     <string name="location_permission_blocked_toast">位置情報の権限がオフです。位置を共有するには、アプリの設定でオンにしてください。</string>
-    <string name="location_permission_denied_notice">位置情報へのアクセスがないと、マップに現在地が表示されず、Meshtastic はあなたの位置をメッシュと共有できません。それ以外の機能はそのまま使え、後からオンにすることもできます。</string>
-    <string name="location_permission_rationale">Meshtastic はあなたの位置を、マップ上に表示する、ノードまでの距離を測る、そして有効にした場合にのみメッシュと共有する、という目的で使います。許可しなくても、それ以外の機能は使えます。</string>
+    <string name="location_permission_denied_notice">位置情報へのアクセスがないと、マップに現在地が表示されず、MANTIS はあなたの位置をメッシュと共有できません。それ以外の機能はそのまま使え、後からオンにすることもできます。</string>
+    <string name="location_permission_rationale">MANTIS はあなたの位置を、マップ上に表示する、ノードまでの距離を測る、そして有効にした場合にのみメッシュと共有する、という目的で使います。許可しなくても、それ以外の機能は使えます。</string>
     <string name="location_precise_blocked_toast">正確な位置情報がオフです。位置を共有するには、アプリの設定で「正確な位置情報を使用」をオンにしてください。</string>
     <string name="location_precise_rationale">メッシュと位置を共有するには正確な位置情報が必要です。そうすれば、他のノードには大まかなエリアではなく、あなたの居場所が表示されます。Android に確認されたら「正確」を選んでください。マップなどの機能は、おおよその位置情報でも使えます。</string>
     <string name="location_sharing">位置情報の共有</string>
@@ -1459,7 +1459,7 @@
     <string name="meshtastic_reactions_notifications">リアクションの通知</string>
     <string name="meshtastic_reactions_notifications_description">メッセージへの絵文字リアクション。</string>
     <string name="meshtastic_service_notifications">サービス通知</string>
-    <string name="meshtastic_service_notifications_description">Meshtastic がバックグラウンドで動作している間、無線機との接続を表示します。</string>
+    <string name="meshtastic_service_notifications_description">MANTIS がバックグラウンドで動作している間、無線機との接続を表示します。</string>
     <string name="meshtastic_waypoints_notifications">ウェイポイントの通知</string>
     <string name="meshtastic_waypoints_notifications_description">メッシュで共有されたウェイポイントと、ジオフェンスの通過。</string>
     <!-- MESSAGE -->
@@ -1748,12 +1748,12 @@
     <!-- NOTIFICATION -->
     <string name="notification_group_mesh">メッシュ</string>
     <string name="notification_permission_blocked_notice">通知がオフで、Android からはもう確認されません。新しいメッセージやアラートを受け取るには、アプリの設定でオンにしてください。</string>
-    <string name="notification_permission_denied_notice">通知がないと、アプリがバックグラウンドにある間、Meshtastic は新しいメッセージ、新しいノード、バッテリー低下を知らせることができません。</string>
-    <string name="notification_permission_rationale">通知は、アプリを開いていないときに Meshtastic があなたに知らせる手段です：新しいメッセージ、新しく見つかったノード、無線機のバッテリー低下。許可しなくても、それ以外は何も変わりません。</string>
-    <string name="notification_permissions_description">Meshtastic は、新着メッセージやその他の重要なイベントをお知らせするために通知を使用します。通知の権限は、設定からいつでも更新できます。</string>
+    <string name="notification_permission_denied_notice">通知がないと、アプリがバックグラウンドにある間、MANTIS は新しいメッセージ、新しいノード、バッテリー低下を知らせることができません。</string>
+    <string name="notification_permission_rationale">通知は、アプリを開いていないときに MANTIS があなたに知らせる手段です：新しいメッセージ、新しく見つかったノード、無線機のバッテリー低下。許可しなくても、それ以外は何も変わりません。</string>
+    <string name="notification_permissions_description">MANTIS は、新着メッセージやその他の重要なイベントをお知らせするために通知を使用します。通知の権限は、設定からいつでも更新できます。</string>
     <string name="notification_reaction_to">「%2$s」に %1$s</string>
     <!-- NOTIFICATIONS -->
-    <string name="notifications_blocked_by_browser">ブラウザが Meshtastic からの通知をブロックしています。ブラウザのサイト設定で許可してください。</string>
+    <string name="notifications_blocked_by_browser">ブラウザが MANTIS からの通知をブロックしています。ブラウザのサイト設定で許可してください。</string>
     <string name="notifications_for_channel_and_direct_messages">チャンネルメッセージとダイレクトメッセージの通知。</string>
     <string name="notifications_for_low_battery_alerts">接続中のデバイスのバッテリー残量低下アラートの通知。</string>
     <string name="notifications_for_newly_discovered_nodes">新しく検出されたノードの通知。</string>
@@ -1823,7 +1823,7 @@
     <string name="permission_local_network_summary">Wi-Fi ネットワーク上の無線機を探す</string>
     <string name="permission_location_summary">マップに現在地を表示し、メッシュと共有する</string>
     <string name="permission_location_summary_pre31">Bluetooth で無線機を探し、マップに現在地を表示し、メッシュと位置を共有する</string>
-    <string name="permission_missing_31">Meshtastic が Bluetooth でデバイスを検出して接続するには、「付近のデバイス」の権限を有効にする必要があります。使用しないときは無効にできます。</string>
+    <string name="permission_missing_31">MANTIS が Bluetooth でデバイスを検出して接続するには、「付近のデバイス」の権限を有効にする必要があります。使用しないときは無効にできます。</string>
     <string name="permission_missing_pre31">このバージョンの Android では、1 つの位置情報の権限が 2 つの役割を持ちます。Bluetooth のスキャンを可能にし、メッシュのマップに現在地を表示します。メッシュとの位置共有は、自分でオンにするまでオフのままです。</string>
     <string name="permission_nearby_devices_summary">Bluetooth で無線機を探して接続する</string>
     <string name="permission_notifications_summary">メッセージ、新しいノード、バッテリー低下を通知する</string>
@@ -2206,12 +2206,12 @@
     <string name="share_channels">チャンネルを共有</string>
     <string name="share_channels_add_hint">「追加」では、相手のチャンネルと LoRa 設定はそのままで、あなたのチャンネルを後ろに加えます。</string>
     <string name="share_channels_replace_hint">「置き換え」では、相手の無線機のすべてのチャンネルをあなたのものに上書きし、あなたの LoRa 設定を適用します。</string>
-    <string name="share_channels_subject">Meshtastic のチャンネル</string>
+    <string name="share_channels_subject">MANTIS のチャンネル</string>
     <string name="share_connected_node">接続中のノードを共有</string>
     <string name="share_contact">連絡先を共有</string>
-    <string name="share_contact_subject">Meshtastic の連絡先</string>
+    <string name="share_contact_subject">MANTIS の連絡先</string>
     <string name="share_location">位置情報を共有</string>
-    <string name="share_qr_subtext">別のデバイスの Meshtastic アプリでこのコードをスキャンすると、そちらに追加できます。</string>
+    <string name="share_qr_subtext">別のデバイスの MANTIS アプリでこのコードをスキャンすると、そちらに追加できます。</string>
     <string name="share_to">共有…</string>
     <string name="share_your_location_in_real_time">統合された GPS 機能で位置情報をリアルタイムに共有し、グループの連携を保ちます。</string>
     <string name="shared_contact_no_public_key">この連絡先には公開鍵がないため、インポートできません。公開鍵のない連絡先は、無線機がそのノードについて保持している鍵を消去してしまいます。相手のノードが鍵を交換した後に、もう一度共有してもらってください。</string>
@@ -2318,7 +2318,7 @@
     <string name="tak_server_channel">TAK メッシュチャンネル</string>
     <string name="tak_server_channel_desc">送信する TAK のトラフィックに使う Meshtastic のチャンネル</string>
     <string name="tak_server_channel_option">%1$d：%2$s</string>
-    <string name="tak_server_client_rejected">証明書がこのインストールのものではないため、TAK クライアントの接続を拒否しました。ATAK で古い Meshtastic サーバーの接続を削除してから、データパッケージをもう一度エクスポートしてインポートしてください。</string>
+    <string name="tak_server_client_rejected">証明書がこのインストールのものではないため、TAK クライアントの接続を拒否しました。ATAK で古い MANTIS サーバーの接続を削除してから、データパッケージをもう一度エクスポートしてインポートしてください。</string>
     <string name="tak_server_enabled">ローカル TAK サーバーを有効化</string>
     <string name="tak_server_enabled_desc">ATAK 接続用に、ポート 8089 でローカル TLS サーバーを起動します</string>
     <string name="tak_server_export_data_package_desc">ATAK がこのサーバーに接続するための .zip を生成します</string>
@@ -2342,7 +2342,7 @@
     <string name="tak_server_status_not_running">TAK サーバーは実行されていません</string>
     <string name="tak_server_status_off">オフ</string>
     <string name="tak_server_status_starting">TAK サーバーを起動しています</string>
-    <string name="tak_server_status_unavailable">ローカル TAK サーバーは Android 版の Meshtastic で利用できます</string>
+    <string name="tak_server_status_unavailable">ローカル TAK サーバーは Android 版の MANTIS で利用できます</string>
     <string name="tak_server_status_waiting">127.0.0.1:8089 で待機中：ATAK の接続を待っています</string>
     <string name="tak_server_test_card_title">TAK メッシュテスト（デバッグ）</string>
     <string name="tak_server_test_idle">%1$d 件のテストフィクスチャをすべてメッシュに送信</string>
@@ -2520,10 +2520,10 @@
     <!-- WEB -->
     <string name="web_bluetooth_unsupported">このブラウザは Bluetooth にアクセスできません。Bluetooth は、Windows、macOS、ChromeOS、Android の Chrome、Edge、Opera と、実験的なウェブ プラットフォーム機能のフラグをオンにした Linux の Chrome で使えます。</string>
     <string name="web_database_asking_other_tab">他のタブに解放を依頼しています…</string>
-    <string name="web_database_busy">Meshtastic が別のタブで開いています。そのタブを閉じると、このタブで自動的に続行します。</string>
-    <string name="web_database_moved">Meshtastic は別のタブで開かれました。</string>
-    <string name="web_database_other_tab_silent">他のタブが応答しませんでした。そのタブ、または他のすべての Meshtastic のタブを閉じると、このタブで自動的に続行します。</string>
-    <string name="web_database_unavailable">このブラウザでは、Meshtastic がここにデータを保存できません。プライベートウィンドウではブロックされることが多いので、通常のウィンドウでお試しください。</string>
+    <string name="web_database_busy">MANTIS が別のタブで開いています。そのタブを閉じると、このタブで自動的に続行します。</string>
+    <string name="web_database_moved">MANTIS は別のタブで開かれました。</string>
+    <string name="web_database_other_tab_silent">他のタブが応答しませんでした。そのタブ、または他のすべての MANTIS のタブを閉じると、このタブで自動的に続行します。</string>
+    <string name="web_database_unavailable">このブラウザでは、MANTIS がここにデータを保存できません。プライベートウィンドウではブロックされることが多いので、通常のウィンドウでお試しください。</string>
     <string name="web_database_use_here">ここで使用</string>
     <string name="web_serial_unsupported">このブラウザは USB シリアルにアクセスできません。USB は、コンピューターの Chrome、Edge、Opera で使えます。</string>
     <string name="web_transports_unsupported">このブラウザは Bluetooth にも USB シリアルにもアクセスできないため、無線機にはネットワーク経由でのみ接続できます。Bluetooth と USB はコンピューターの Chrome、Edge、Opera で、Bluetooth は Android の Chrome でも使えます。</string>
