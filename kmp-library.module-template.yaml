@@ -1,4 +1,4 @@
-# meshtastic.kmp.library: jvm + android + iosSimulatorArm64 (+ wasmJs), JDK 25 emitting 21, shared test deps.
+# meshtastic.kmp.library: jvm + android + iosArm64 + iosSimulatorArm64 (+ wasmJs), JDK 25 emitting 21, shared test deps.
 apply:
   - //kmp-library-base.module-template.yaml
 
