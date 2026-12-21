@@ -11,7 +11,7 @@ def collect(source, destination):
     manifest = json.loads((source / "manifest.json").read_text())
     required = {
         "MANTIS-Welcome", "MANTIS-Connect", "MANTIS-Demo", "MANTIS-Nodes",
-        "MANTIS-Messages", "MANTIS-Settings", "MANTIS-About",
+        "MANTIS-Messages", "MANTIS-Map", "MANTIS-Settings", "MANTIS-About",
     }
     destination.mkdir(parents=True, exist_ok=True)
     for case in manifest:

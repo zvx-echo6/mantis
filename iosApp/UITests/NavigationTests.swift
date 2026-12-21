@@ -39,6 +39,12 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(conversation).firstMatch.waitForExistence(timeout: 30))
         capture("MANTIS-Messages", app)
 
+        tap("Mesh Map", in: app)
+        // Require a control supplied by the MapLibre view, beyond the permanent bottom tab.
+        let mapTools = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "Map Filter", "Site Planner")
+        XCTAssertTrue(app.descendants(matching: .any).matching(mapTools).firstMatch.waitForExistence(timeout: 30))
+        capture("MANTIS-Map", app)
+
         tap("Settings", in: app)
         let search = NSPredicate(format: "label CONTAINS[c] %@ OR placeholderValue == %@", "Search settings", "Search settings")
         XCTAssertTrue(app.descendants(matching: .any).matching(search).firstMatch.waitForExistence(timeout: 20))
