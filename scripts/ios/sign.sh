@@ -66,7 +66,6 @@ verify_signed() {
   local app=$1
   scripts/ios/verify-bundle.sh "$app" IOS
   codesign --verify --deep --strict "$app" >/dev/null 2>&1
-  codesign -d --entitlements - "$app" >"$temp/entitlements.plist" 2>/dev/null
   codesign -d --extract-certificates="$temp/code-cert" "$app" >/dev/null 2>&1
   security cms -D -i "$app/embedded.mobileprovision" >"$temp/embedded.plist" 2>/dev/null
   python3 scripts/ios/signing.py bundle "$temp" "$app"
