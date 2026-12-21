@@ -38,26 +38,32 @@ case "$mode" in
       native-app) suites=("${app[@]}") ;;
       native-tests) suites=("${radio[@]}" "${app[@]}") ;;
     esac
-    tasks=()
+    # Kotlin's standalone .kexe runner doesn't package the Compose bundle that Xcode installs.
+    # Prepare the real simulator resources and put them next to each linked test executable.
+    resources=build/tasks/_iosApp_prepareComposeResourcesForIosIosSimulatorArm64/merged/composeResources
+    strings=org.meshtastic.core.resources/values/strings.common.cvr
+    links=()
     for suite in "${suites[@]}"; do
-      tasks+=(":$suite:testIosSimulatorArm64Debug")
+      links+=(":$suite:linkIosSimulatorArm64TestDebug")
     done
-    if [[ "$mode" == native-tests ]]; then
-      # Full validation shares a task graph and runs the suites in parallel.
-      ./kotlin task "${tasks[@]}"
-    else
-      # A diagnostic rerun must report every failing module even if the first binary exits early.
-      status=0
-      for task in "${tasks[@]}"; do
-        echo "Running $task"
-        if ! ./kotlin task "$task"; then
-          echo "::error::Failed $task" >&2
-          status=1
-        fi
-      done
-      exit "$status"
-    fi
-    exit 0
+    ./kotlin task :iosApp:prepareComposeResourcesForIosIosSimulatorArm64 "${links[@]}"
+    test -s "$resources/$strings"
+    status=0
+    for suite in "${suites[@]}"; do
+      binary_dir="build/tasks/_${suite}_linkIosSimulatorArm64TestDebug"
+      test -d "$binary_dir"
+      bundle="$binary_dir/compose-resources"
+      mkdir -p "$bundle"
+      cp -R "$resources" "$bundle/"
+      task=":$suite:testIosSimulatorArm64Debug"
+      echo "Running $task"
+      if ! ./kotlin task "$task"; then
+        echo "::error::Failed $task" >&2
+        status=1
+      fi
+      cmp "$resources/$strings" "$bundle/composeResources/$strings"
+    done
+    exit "$status"
     ;;
   simulator|device|release) ;;
   *) echo "Unknown validation mode" >&2; exit 2 ;;
