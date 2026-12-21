@@ -1,0 +1,119 @@
+name: MANTIS signed IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        type: string
+        description: Full reviewed commit SHA at the tip of dev or main
+        required: true
+      build_number:
+        type: string
+        description: Positive build number higher than previous Apple builds
+        required: true
+      destination:
+        type: choice
+        description: Ad hoc device build or explicitly authorized TestFlight upload
+        options: [device, testflight]
+        default: device
+        required: true
+      confirmation:
+        description: Only for TestFlight on main, enter UPLOAD MANTIS
+        type: string
+        required: false
+
+permissions:
+  contents: read
+concurrency:
+  group: mantis-apple-distribution
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'zvx-echo6/mantis' && github.actor == github.repository_owner && github.triggering_actor == github.actor
+    steps:
+      - name: Check the exact revision and distribution choice
+        env:
+          REVIEWED: ${{ inputs.revision }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          DESTINATION: ${{ inputs.destination }}
+          CONFIRM: ${{ inputs.confirmation }}
+        run: |
+          [[ "$REVIEWED" == "$GITHUB_SHA" && "$GITHUB_RUN_ATTEMPT" == 1 && "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,3}$ ]]
+          case "$DESTINATION:$GITHUB_REF" in
+            device:refs/heads/main|device:refs/heads/dev) ;;
+            testflight:refs/heads/main) [[ "$CONFIRM" == 'UPLOAD MANTIS' && "$GITHUB_RUN_ATTEMPT" == 1 ]] ;;
+            *) exit 1 ;;
+          esac
+
+  validation:
+    needs: source
+    uses: ./.github/workflows/ios-validation.yml
+    with:
+      candidate: ${{ github.sha }}
+
+  sign:
+    if: github.run_attempt == '1' && github.actor == github.repository_owner && github.triggering_actor == github.actor
+    needs: validation
+    runs-on: macos-26
+    timeout-minutes: 140
+    environment: ${{ inputs.destination == 'testflight' && 'mantis-testflight' || 'mantis-device' }}
+    env:
+      KOTLIN_CLI_JAVA_OPTIONS: -Xmx4608m -XX:ActiveProcessorCount=2
+      KOTLIN_CLI_NO_WELCOME_BANNER: 'true'
+      BUILD_NUMBER: ${{ inputs.build_number }}
+      DESTINATION: ${{ inputs.destination }}
+      TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source and link the release framework before importing signing material
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh_tip=$(git rev-parse "refs/remotes/origin/$GITHUB_REF_NAME")
+          test "$gh_tip" = "$GITHUB_SHA"
+          [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]
+          ./kotlin task :iosApp:preBuildIosAppIosArm64Release
+      - name: Confirm the App Store record and build number
+        if: inputs.destination == 'testflight'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_B64: ${{ secrets.ASC_KEY_P8_B64 }}
+        run: xcrun swift scripts/ios/check-apple-build.swift
+      - name: Verify the profile, sign and inspect the archive and exported IPA
+        env:
+          IOS_DIST_P12_B64: ${{ secrets.IOS_DIST_P12_B64 }}
+          IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          IOS_PROFILE_B64: ${{ secrets.IOS_PROFILE_B64 }}
+        run: scripts/ios/sign.sh
+      - name: Encrypt the ad hoc IPA for its owner
+        if: inputs.destination == 'device'
+        env:
+          IPA_RECIPIENT_CERT_B64: ${{ secrets.IPA_RECIPIENT_CERT_B64 }}
+        run: scripts/ios/seal.sh
+      - name: Retain only the encrypted ad hoc IPA
+        if: inputs.destination == 'device'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MANTIS-${{ inputs.build_number }}-encrypted
+          path: ${{ runner.temp }}/MANTIS.ipa.cms
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload the verified IPA to TestFlight without assigning testers
+        if: inputs.destination == 'testflight' && inputs.confirmation == 'UPLOAD MANTIS' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+        env:
+          CONFIRM: ${{ inputs.confirmation }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_B64: ${{ secrets.ASC_KEY_P8_B64 }}
+        run: scripts/ios/testflight.sh
+      - name: Delete the exported IPA
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/MANTIS.ipa" ]]; then unlink "$RUNNER_TEMP/MANTIS.ipa"; fi
