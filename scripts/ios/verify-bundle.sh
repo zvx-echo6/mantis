@@ -11,7 +11,7 @@ test "$(plist CFBundleExecutable)" = MANTIS
 test -f "$app/Assets.car"
 test -x "$app/MANTIS"
 test ! -e "$app/GoogleService-Info.plist"
-xcrun lipo -verify_arch arm64 "$app/MANTIS"
+xcrun lipo "$app/MANTIS" -verify_arch arm64
 xcrun vtool -show-build "$app/MANTIS" | grep -E "platform[[:space:]]+$platform[[:space:]]*$"
 python3 - "$app" <<'PY'
 import json, pathlib, plistlib, sys
