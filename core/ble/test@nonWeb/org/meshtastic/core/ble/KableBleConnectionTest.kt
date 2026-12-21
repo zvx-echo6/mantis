@@ -47,7 +47,7 @@ class KableBleConnectionTest {
     fun `scan emits ble device for discovered advertisement`() = runTest {
         val advertisement = FakeAdvertisement()
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults =
                 flowOf(
                     KableScanResult(
@@ -71,7 +71,7 @@ class KableBleConnectionTest {
         val advertisement = FakeAdvertisement()
         val objectPath = "/org/bluez/hci0/dev_34_B7_DA_62_18_C5"
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults =
                 flowOf(
                     KableScanResult("/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF", "Other", advertisement),
@@ -88,7 +88,7 @@ class KableBleConnectionTest {
     fun `scan collects advertisements inside one scan quota`() = runTest {
         val events = mutableListOf<String>()
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults = flow { events += "advertisements-collected" },
                 onQuotaAdmit = { events += "quota-admitted" },
                 onQuotaRecord = { events += "quota-recorded" },
@@ -102,7 +102,7 @@ class KableBleConnectionTest {
     @Test
     fun `expired timeout does not enter the scan quota`() = runTest {
         var admissions = 0
-        val scanner = TestKableBleScanner(scanResults = emptyFlow(), onQuotaAdmit = { admissions += 1 })
+        val scanner = testKableBleScanner(scanResults = emptyFlow(), onQuotaAdmit = { admissions += 1 })
 
         scanner.scan(timeout = 0.seconds).toList()
 
@@ -113,7 +113,7 @@ class KableBleConnectionTest {
     fun `scan maps a refused scan quota to scanning too frequently`() = runTest {
         val refusal = BleScanQuotaExceededException(retryAfter = 7.seconds)
         var collected = false
-        val scanner = TestKableBleScanner(scanResults = flow { collected = true }, onQuotaAdmit = { throw refusal })
+        val scanner = testKableBleScanner(scanResults = flow { collected = true }, onQuotaAdmit = { throw refusal })
 
         val failure = assertFailsWith<BleScanStartException> { scanner.scan(timeout = 1.seconds).toList() }
 
@@ -128,7 +128,7 @@ class KableBleConnectionTest {
         val kableFailure = IllegalStateException("Missing required android.permission.BLUETOOTH_SCAN for scanning")
         var seenByQuota: Throwable? = null
         val scanner =
-            TestKableBleScanner(scanResults = flow { throw kableFailure }, onQuotaFailure = { seenByQuota = it })
+            testKableBleScanner(scanResults = flow { throw kableFailure }, onQuotaFailure = { seenByQuota = it })
 
         val failure = assertFailsWith<BleScanStartException> { scanner.scan(timeout = 1.seconds).toList() }
 
@@ -140,7 +140,7 @@ class KableBleConnectionTest {
     fun `timeout terminates scan`() = runTest {
         var cancelled = false
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults =
                 flow {
                     try {
@@ -166,11 +166,12 @@ class KableBleConnectionTest {
     @Test
     fun `service uuid filter is applied`() = runTest {
         val serviceUuid = Uuid.parse("12345678-1234-1234-1234-1234567890ab")
-        val scanner = TestKableBleScanner(scanResults = emptyFlow())
+        var lastFilter: KableScanFilter? = null
+        val scanner = testKableBleScanner(scanResults = emptyFlow(), onFilter = { lastFilter = it })
 
         scanner.scan(timeout = 1.seconds, serviceUuid = serviceUuid).toList()
 
-        assertEquals(KableScanFilter.ServiceUuid(serviceUuid), scanner.lastFilter)
+        assertEquals(KableScanFilter.ServiceUuid(serviceUuid), lastFilter)
     }
 
     @Test
@@ -209,7 +210,7 @@ class KableBleConnectionTest {
     fun `scan narrows to the requested address regardless of the native filter`() = runTest {
         val wanted = "AA:BB:CC:DD:EE:FF"
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults =
                 flowOf(
                     KableScanResult(identifier = "11:22:33:44:55:66", name = "Other", advertisement = null),
@@ -229,7 +230,7 @@ class KableBleConnectionTest {
         // A second, non-matching advertisement keeps this honest: a scan that ignored the address entirely would
         // emit both, so the assertion proves the filter ran *and* that it matched across case.
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults =
                 flowOf(
                     KableScanResult(identifier = "11:22:33:44:55:66", name = "Other", advertisement = null),
@@ -246,7 +247,7 @@ class KableBleConnectionTest {
     @Test
     fun `scan without an address emits every advertisement`() = runTest {
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults =
                 flowOf(
                     KableScanResult(identifier = "11:22:33:44:55:66", name = "One", advertisement = null),
@@ -264,7 +265,7 @@ class KableBleConnectionTest {
     @Test
     fun `scan wraps Android scanner registration failure`() = runTest {
         val scanner =
-            TestKableBleScanner(
+            testKableBleScanner(
                 scanResults = flow { throw IllegalStateException("Failed to start scan as app cannot be registered") },
             )
 
@@ -277,7 +278,7 @@ class KableBleConnectionTest {
     fun `scan wraps nested scanner registration failure`() = runTest {
         val innerCause = IllegalStateException("Failed to start scan as app cannot be registered")
         val scanner =
-            TestKableBleScanner(scanResults = flow { throw IllegalStateException("Outer scanner failure", innerCause) })
+            testKableBleScanner(scanResults = flow { throw IllegalStateException("Outer scanner failure", innerCause) })
 
         val failure = assertFailsWith<BleScanStartException> { scanner.scan(timeout = 1.seconds).toList() }
 
@@ -287,7 +288,7 @@ class KableBleConnectionTest {
     @Test
     fun `scan wraps Android scanning too frequently failure`() = runTest {
         val message = "Failed. App is scanning too frequently"
-        val scanner = TestKableBleScanner(scanResults = flow { throw IllegalStateException(message) })
+        val scanner = testKableBleScanner(scanResults = flow { throw IllegalStateException(message) })
 
         val failure = assertFailsWith<BleScanStartException> { scanner.scan(timeout = 1.seconds).toList() }
 
@@ -297,7 +298,7 @@ class KableBleConnectionTest {
     @Test
     fun `scan wraps missing scan permission failure`() = runTest {
         val message = "Missing required android.permission.ACCESS_COARSE_LOCATION for scanning"
-        val scanner = TestKableBleScanner(scanResults = flow { throw IllegalStateException(message) })
+        val scanner = testKableBleScanner(scanResults = flow { throw IllegalStateException(message) })
 
         val failure = assertFailsWith<BleScanStartException> { scanner.scan(timeout = 1.seconds).toList() }
 
@@ -307,30 +308,29 @@ class KableBleConnectionTest {
     @Test
     fun `scan preserves unrelated illegal state failure`() = runTest {
         val scanner =
-            TestKableBleScanner(scanResults = flow { throw IllegalStateException("Unexpected scanner state") })
+            testKableBleScanner(scanResults = flow { throw IllegalStateException("Unexpected scanner state") })
 
         val failure = assertFailsWith<IllegalStateException> { scanner.scan(timeout = 1.seconds).toList() }
 
         assertEquals("Unexpected scanner state", failure.message)
     }
 
-    private class TestKableBleScanner(
-        private val scanResults: Flow<KableScanResult>,
-        private val onQuotaAdmit: () -> Unit = {},
-        private val onQuotaRecord: () -> Unit = {},
-        private val onQuotaFailure: (Throwable) -> Unit = {},
-    ) : KableBleScanner(BleLoggingConfig.Release) {
-        var lastFilter: KableScanFilter? = null
-            private set
-
-        override suspend fun <T> withScanQuota(scan: suspend () -> T): T {
+    // Native tests compile in a separate module. Pass the fake inputs directly so scanning never touches a radio.
+    private fun testKableBleScanner(
+        scanResults: Flow<KableScanResult>,
+        onQuotaAdmit: () -> Unit = {},
+        onQuotaRecord: () -> Unit = {},
+        onQuotaFailure: (Throwable) -> Unit = {},
+        onFilter: (KableScanFilter) -> Unit = {},
+    ): KableBleScanner = KableBleScanner(
+        withScanQuota = { scan ->
             onQuotaAdmit()
-            return runCatching { scan() }.onFailure(onQuotaFailure).getOrThrow().also { onQuotaRecord() }
-        }
-
-        override fun advertisements(filter: KableScanFilter): Flow<KableScanResult> {
-            lastFilter = filter
-            return scanResults
-        }
-    }
+            runCatching { scan() }.onFailure(onQuotaFailure).getOrThrow()
+            onQuotaRecord()
+        },
+        advertisements = { filter ->
+            onFilter(filter)
+            scanResults
+        },
+    )
 }

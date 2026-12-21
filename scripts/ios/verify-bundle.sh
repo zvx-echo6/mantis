@@ -14,7 +14,7 @@ test ! -e "$app/GoogleService-Info.plist"
 xcrun lipo "$app/MANTIS" -verify_arch arm64
 xcrun vtool -show-build "$app/MANTIS" | grep -E "platform[[:space:]]+$platform[[:space:]]*$"
 python3 - "$app" <<'PY'
-import json, pathlib, plistlib, sys
+import base64, json, pathlib, plistlib, sys
 app = pathlib.Path(sys.argv[1])
 info = plistlib.loads((app/"Info.plist").read_bytes())
 privacy = plistlib.loads((app/"PrivacyInfo.xcprivacy").read_bytes())
@@ -27,7 +27,11 @@ assert "bluetooth-central" in info["UIBackgroundModes"]
 assert "_meshtastic._tcp" in info["NSBonjourServices"]
 assert all(info[k] for k in ("NSCameraUsageDescription", "NSLocationWhenInUseUsageDescription",
                               "NSLocalNetworkUsageDescription", "NSBluetoothAlwaysUsageDescription"))
-assert any(app.rglob("*.cvr")), "Missing Compose value resources"
+# Check the compiled default resource used by Settings → About, including in the exported IPA.
+expansion = base64.b64encode(b"Meshtastic Android Now Tolerates iOS, Somehow")
+expected = b"string|mantis_acronym|" + expansion
+assert any(expected in resource.read_bytes().splitlines()
+           for resource in app.rglob("values/strings.common.cvr")), "Missing MANTIS About text"
 for mark in ("ic_mantis.xml", "img_mantis.xml"):
     assert any(app.rglob(mark)), f"Missing MANTIS artwork: {mark}"
 assert not any(app.rglob("*.kt")), "Kotlin sources were copied into the app"

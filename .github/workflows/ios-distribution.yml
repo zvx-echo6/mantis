@@ -78,7 +78,7 @@ jobs:
           gh_tip=$(git rev-parse "refs/remotes/origin/$GITHUB_REF_NAME")
           test "$gh_tip" = "$GITHUB_SHA"
           [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]
-          ./kotlin task :iosApp:preBuildIosAppIosArm64Release
+          scripts/ios/prepare-release.sh
       - name: Confirm the App Store record and build number
         if: inputs.destination == 'testflight'
         env:

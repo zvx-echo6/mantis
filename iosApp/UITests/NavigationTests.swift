@@ -43,6 +43,10 @@ final class NavigationTests: XCTestCase {
         // Require a control supplied by the MapLibre view, beyond the permanent bottom tab.
         let mapTools = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "Map Filter", "Site Planner")
         XCTAssertTrue(app.descendants(matching: .any).matching(mapTools).firstMatch.waitForExistence(timeout: 30))
+        // The toolbar appears before MapLibre frames the mesh and loads its first tiles.
+        // Check that the map stays open while it renders, even if the tile host is offline.
+        XCTAssertFalse(app.wait(for: .notRunning, timeout: 8), "MANTIS exited while drawing the map")
+        XCTAssertEqual(app.state, .runningForeground)
         capture("MANTIS-Map", app)
 
         tap("Settings", in: app)
