@@ -65,6 +65,6 @@ jobs:
           path: ${{ runner.temp }}/demo-screenshots/MANTIS-*
           if-no-files-found: error
           retention-days: 7
-      - name: Run navigation, BLE, database, map, settings and service tests on Kotlin Native
+      - name: Run navigation, BLE, network, database, map, settings and service tests on Kotlin Native
         if: matrix.check == 'simulator'
         run: scripts/ios/validate.sh native-tests
