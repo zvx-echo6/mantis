@@ -16,6 +16,7 @@
  */
 package org.meshtastic.feature.settings
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -43,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.meshtastic.core.resources.Res
 import org.meshtastic.core.resources.about
@@ -54,6 +57,7 @@ import org.meshtastic.core.resources.documentation
 import org.meshtastic.core.resources.github_repository
 import org.meshtastic.core.resources.license
 import org.meshtastic.core.resources.license_notice
+import org.meshtastic.core.resources.img_mantis
 import org.meshtastic.core.resources.mantis_acronym
 import org.meshtastic.core.resources.mantis_modification_notice
 import org.meshtastic.core.resources.mantis_trademark_notice
@@ -90,14 +94,13 @@ private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 private data class PopularDevice(val name: String, val svgFileName: String)
 
+// Use illustrations without the upstream project logo printed on the radio.
 private val POPULAR_DEVICES =
     listOf(
         PopularDevice(name = "T-Deck Plus", svgFileName = "t-deck.svg"),
         PopularDevice(name = "R1 Neo", svgFileName = "muzi_r1_neo.svg"),
         PopularDevice(name = "T1000-E Tracker", svgFileName = "tracker-t1000-e.svg"),
-        PopularDevice(name = "Station G2", svgFileName = "station-g2.svg"),
         PopularDevice(name = "WisMesh Tag", svgFileName = "rak_wismesh_tag.svg"),
-        PopularDevice(name = "Mesh Pocket", svgFileName = "heltec_mesh_pocket.svg"),
         PopularDevice(name = "ThinkNode M1", svgFileName = "thinknode_m1.svg"),
     )
 
@@ -141,11 +144,21 @@ fun AboutScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(
-                    text = stringResource(Res.string.meshtastic_app_name),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Image(
+                        painter = painterResource(Res.drawable.img_mantis),
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp),
+                    )
+                    Text(
+                        text = stringResource(Res.string.meshtastic_app_name),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 Text(
                     text = stringResource(Res.string.mantis_acronym),
                     modifier = Modifier.widthIn(max = 224.dp),
