@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+mode=${1:?Use kotlin, simulator, or device}
+root=${RUNNER_TEMP:-"$PWD/build/validation"}
+mkdir -p "$root"
+project=iosApp/module.xcodeproj
+scheme=MANTIS
+derived="$root/DerivedData-$mode"
+result="$root/MANTIS.xcresult"
+
+case "$mode" in
+  kotlin)
+    # Include KMP libraries that the application does not directly reference.
+    ./kotlin show tasks > "$root/native-tasks"
+    tasks=()
+    while read -r kind task rest; do
+      if [[ "$kind" == task && "$task" =~ ^:[A-Za-z0-9-]+:compileIos(Simulator)?Arm64(Test)?Debug$ ]]; then
+        tasks+=("$task")
+      fi
+    done < "$root/native-tasks"
+    for platform in IosArm64 IosSimulatorArm64; do
+      grep -q "^task :iosApp:compile${platform}Debug " "$root/native-tasks"
+      grep -q "^task :database:compile${platform}TestDebug " "$root/native-tasks"
+    done
+    ./kotlin task "${tasks[@]}"
+    ./kotlin task :iosApp:check@aboutlibraries
+    exit 0
+    ;;
+  simulator|device) ;;
+  *) echo "Unknown validation mode" >&2; exit 2 ;;
+esac
+
+test "$(uname -m)" = arm64
+xcodebuild -version
+plutil -lint iosApp/src/Info.plist "$project/project.pbxproj"
+common=(-project "$project" -scheme "$scheme" -configuration Debug -derivedDataPath "$derived")
+if [[ "$mode" == device ]]; then
+  ./kotlin task :iosApp:preBuildIosAppIosArm64Debug
+  xcodebuild "${common[@]}" -sdk iphoneos -destination 'generic/platform=iOS' \
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
+  app="$derived/Build/Products/Debug-iphoneos/MANTIS.app"
+  scripts/ios/verify-bundle.sh "$app" IOS
+  test ! -e "$app/embedded.mobileprovision"
+  if codesign -dv "$app" 2>/dev/null; then
+    echo 'The unsigned device job produced a signed app' >&2
+    exit 1
+  fi
+  exit 0
+fi
+
+./kotlin task :iosApp:preBuildIosAppIosSimulatorArm64Debug
+./kotlin task :navigation:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug
+device=$(xcrun simctl list devices available --json | python3 -c '
+import json, re, sys
+devices=json.load(sys.stdin)["devices"]
+candidates=[]
+for runtime, group in devices.items():
+    match=re.search(r"\.iOS-(\d+)(?:-(\d+))?",runtime)
+    if not match or int(match[1])<18: continue
+    for d in group:
+        if d["name"].startswith("iPhone") and d["isAvailable"]:
+            candidates.append((int(match[1]),int(match[2] or 0),d["name"],d["udid"]))
+if not candidates: sys.exit("No iOS 18 or newer iPhone simulator runtime on this runner")
+print(max(candidates)[-1])
+')
+xcrun simctl bootstatus "$device" -b
+sim=(-destination "platform=iOS Simulator,id=$device" -sdk iphonesimulator)
+xcodebuild "${common[@]}" "${sim[@]}" build-for-testing
+app="$derived/Build/Products/Debug-iphonesimulator/MANTIS.app"
+scripts/ios/verify-bundle.sh "$app" IOSSIMULATOR
+xcodebuild "${common[@]}" "${sim[@]}" -resultBundlePath "$result" \
+  -parallel-testing-enabled NO -only-testing:MantisUITests test-without-building
+# Export just our three named demo screenshots. No logs, result bundles or app binaries leave this runner.
+xcrun xcresulttool export attachments --path "$result" --output-path "$root/attachments"
+python3 scripts/ios/demo-screenshots.py "$root/attachments" "$root/demo-screenshots"
