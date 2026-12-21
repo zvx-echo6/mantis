@@ -8,24 +8,37 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.window.ComposeUIViewController
+import androidx.lifecycle.coroutineScope
 import com.juul.kable.CentralManager
 import dev.zacsweers.metro.createGraph
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import org.meshtastic.appshell.MeshServiceLifecycle
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.meshtastic.appshell.MeshtasticMainScreen
+import org.meshtastic.appshell.di.AppShellCommonAccessors
 import org.meshtastic.core.common.di.AppGraphHolder
+import org.meshtastic.core.common.di.graphAccessor
+import org.meshtastic.core.common.util.CommonUri
+import org.meshtastic.core.common.util.ioDispatcher
+import org.meshtastic.core.navigation.NotificationDeepLinks
 import org.meshtastic.core.navigation.rememberMultiBackstack
 import org.meshtastic.core.ui.di.MeshtasticDiRoot
 import org.meshtastic.core.ui.navigation.startDestination
 import org.meshtastic.core.ui.theme.AppTheme
 import org.meshtastic.core.ui.theme.ProvideEventTheme
 import org.meshtastic.core.ui.theme.isDarkTheme
+import org.meshtastic.core.ui.util.BarcodeScanner
+import org.meshtastic.core.ui.util.LocalBarcodeScannerProvider
+import org.meshtastic.core.ui.util.LocalBarcodeScannerSupported
 import org.meshtastic.core.ui.viewmodel.UIViewModel
 import org.meshtastic.feature.intro.AppIntroGate
 import org.meshtastic.feature.map.maplibre.MapLibreMapViewProvider
 import org.meshtastic.feature.map.maplibre.layers.rememberImportedRenderableLayers
 import org.meshtastic.feature.map.maplibre.mapLibreProviders
+import org.meshtastic.ios.di.AppLifecycle
 import org.meshtastic.ios.di.IosAppGraph
 import org.meshtastic.ios.map.IosSitePlannerSlot
 import platform.UIKit.UIViewController
@@ -36,25 +49,85 @@ private val graph by lazy {
     createGraph<IosAppGraph>().also { AppGraphHolder.graph = it }
 }
 
-fun mainViewController(): UIViewController {
+// A Bluetooth restoration launch can precede the first scene. Keep services process-scoped.
+private val services by lazy {
     val app = graph
+    val shell = graphAccessor<AppShellCommonAccessors>()
+    shell.meshServiceOrchestrator.start()
+    val scope = AppLifecycle.lifecycle.coroutineScope
+    scope.launch { app.unreadBadgeSync.run() }
+    scope.launch { withContext(ioDispatcher) { shell.meshLogCleanup.runHourly() } }
+    app
+}
+
+fun startServices() {
+    services
+}
+
+private val notificationPaths = Channel<String>(Channel.CONFLATED)
+
+fun openNotification(path: String) {
+    notificationPaths.trySend(path)
+}
+
+interface QrPresenter {
+    fun scan()
+}
+
+private var pendingScan: ((String?) -> Unit)? = null
+
+fun finishScan(result: String?) {
+    val callback = pendingScan
+    pendingScan = null
+    callback?.invoke(result)
+}
+
+@Composable
+private fun rememberScanner(presenter: QrPresenter?, consume: (String?) -> Unit): BarcodeScanner {
+    val current by rememberUpdatedState(consume)
+    return remember(presenter) {
+        object : BarcodeScanner {
+            override fun startScan() {
+                if (presenter == null || pendingScan != null) return
+                pendingScan = { current(it) }
+                presenter.scan()
+            }
+        }
+    }
+}
+
+fun mainViewController(scanner: QrPresenter?, demo: Boolean): UIViewController {
+    val app = services
     return ComposeUIViewController {
         MeshtasticDiRoot(app.metroViewModelFactory) {
-            MeshServiceLifecycle()
-            LaunchedEffect(app) { app.unreadBadgeSync.run() }
-            MantisShell()
+            CompositionLocalProvider(
+                LocalBarcodeScannerSupported provides (scanner != null),
+                LocalBarcodeScannerProvider provides { result -> rememberScanner(scanner, result) },
+            ) {
+                MantisShell(demo)
+            }
         }
     }
 }
 
 @Suppress("ViewModelForwarding")
 @Composable
-private fun MantisShell(ui: UIViewModel = metroViewModel()) {
+private fun MantisShell(demo: Boolean, ui: UIViewModel = metroViewModel()) {
     val theme by ui.theme.collectAsState()
     val edition by ui.eventEdition.collectAsState()
     val useEventTheme by ui.eventThemeEnabled.collectAsState()
     val onboarded by ui.appIntroCompleted.collectAsState()
-    val stacks = rememberMultiBackstack(startDestination(ui.currentDeviceAddressFlow.value))
+    val startAddress = if (demo) "mshowcase" else ui.currentDeviceAddressFlow.value
+    val stacks = rememberMultiBackstack(startDestination(startAddress))
+    LaunchedEffect(ui, demo) {
+        if (demo) {
+            ui.onAppIntroCompleted()
+            ui.setDeviceAddress("mshowcase")
+        }
+        for (path in notificationPaths) {
+            ui.handleDeepLink(CommonUri.parse(NotificationDeepLinks.uri(path)))
+        }
+    }
     val maps = remember {
         mapLibreProviders(
             MapLibreMapViewProvider(
