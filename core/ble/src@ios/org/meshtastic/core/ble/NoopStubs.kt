@@ -16,11 +16,13 @@
  */
 package org.meshtastic.core.ble
 
+import com.juul.kable.ExperimentalKableApi
 import com.juul.kable.Peripheral
 import com.juul.kable.PeripheralBuilder
 import com.juul.kable.ScannerBuilder
+import com.juul.kable.toIdentifier
 
-// Kable's `Filter.Address` throws UnsupportedOperationException on Apple.
+// Kable's Filter.Address throws UnsupportedOperationException on Apple.
 internal actual val supportsNativeAddressScanFilter: Boolean = false
 
 // CoreBluetooth identifies a peripheral by a per-host UUID, never its MAC.
@@ -30,7 +32,11 @@ internal actual fun ScannerBuilder.platformScanConfig() {
     // No-op: preConflate is Android-only.
 }
 
+@OptIn(ExperimentalKableApi::class)
 internal actual fun createPeripheral(address: String, builderAction: PeripheralBuilder.() -> Unit): Peripheral =
-    throw UnsupportedOperationException("iOS Peripheral not yet implemented")
+    Peripheral(address.toIdentifier(), builderAction)
+
+/** Kable resolves the UUID against the same manager used for scanning and state restoration. */
+fun iosRadioPeripheral(address: String): Peripheral = createPeripheral(address) {}
 
 internal actual fun Peripheral.negotiatedMaxWriteLength(atConnect: Int?): Int? = null

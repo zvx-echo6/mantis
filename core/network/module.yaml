@@ -47,10 +47,8 @@ dependencies@jvm:
   - $libs.ktor.client.java
   - $libs.meshtastic.sdk.transport.serial
 
-dependencies@jvmAndroid:
-  - $libs.meshtastic.sdk.transport.tcp
-
 dependencies@nonWeb:
+  - $libs.meshtastic.sdk.transport.tcp
   - $libs.meshtastic.mqtt.client.transport.tcp: exported
 
 dependencies@wasmJs:

@@ -46,15 +46,14 @@ dependencies:
 dependencies@android:
   - $libs.androidx.core.ktx
   - $libs.androidx.core.location.altitude
-  - $libs.meshtastic.sdk.transport.tcp
   - $libs.meshtastic.sdk.transport.serial
   - $libs.usb.serial.android
 
 dependencies@jvm:
-  - $libs.meshtastic.sdk.transport.tcp
   - $libs.meshtastic.sdk.transport.serial
 
 dependencies@nonWeb:
+  - $libs.meshtastic.sdk.transport.tcp
   - $libs.androidx.sqlite.bundled
 
 test-dependencies:
