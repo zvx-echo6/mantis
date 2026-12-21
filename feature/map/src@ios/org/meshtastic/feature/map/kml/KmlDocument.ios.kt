@@ -16,11 +16,66 @@
  */
 package org.meshtastic.feature.map.kml
 
+import okio.Buffer
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import okio.openZip
+import okio.use
+import org.meshtastic.feature.map.layers.MAX_KMZ_INFLATED_BYTES
 import org.meshtastic.feature.map.layers.isKmzArchive
+import platform.Foundation.NSTemporaryDirectory
+import kotlin.uuid.Uuid
 
-/** Bare KML only: unpacking a KMZ needs `java.util.zip`, and no iOS surface renders a map yet. */
-actual fun readKmlDocument(bytes: ByteArray): String? = if (bytes.isKmzArchive()) null else bytes.decodeToString()
+private const val MAX_ENTRIES = 4096
 
-/** Nothing: the KMZ case needs `java.util.zip`, and no iOS surface renders a map yet. */
+actual fun readKmlDocument(bytes: ByteArray): String? {
+    if (!bytes.isKmzArchive()) return bytes.decodeToString()
+    val entries = readKmz(bytes, MAX_KMZ_INFLATED_BYTES, firstOnly = true) { it.endsWith(".kml", ignoreCase = true) }
+    return entries.values.firstOrNull()?.decodeToString()
+}
+
 actual fun readKmlArchiveImages(bytes: ByteArray, hrefs: Set<String>, budgetBytes: Long): Map<String, ByteArray> =
-    emptyMap()
+    if (hrefs.isEmpty() || !bytes.isKmzArchive()) emptyMap() else readKmz(bytes, budgetBytes, firstOnly = false, hrefs::contains)
+
+/**
+ * Okio indexes the central directory and seeks directly to requested entries. Skipped files are never inflated,
+ * and an entry name is only used inside the ZIP filesystem. Count the actual bytes read even for a misleading header.
+ */
+@Suppress("TooGenericExceptionCaught")
+private fun readKmz(
+    bytes: ByteArray,
+    budgetBytes: Long,
+    firstOnly: Boolean,
+    wanted: (String) -> Boolean,
+): Map<String, ByteArray> {
+    val fs = FileSystem.SYSTEM
+    val input = NSTemporaryDirectory().toPath() / "mantis-${Uuid.random()}.kmz"
+    val result = mutableMapOf<String, ByteArray>()
+    var remaining = minOf(budgetBytes, MAX_KMZ_INFLATED_BYTES)
+    try {
+        fs.write(input, mustCreate = true) { write(bytes) }
+        fs.openZip(input).use { zip ->
+            for (path in zip.listRecursively("/".toPath()).take(MAX_ENTRIES)) {
+                val name = path.toString().removePrefix("/")
+                if (!wanted(name) || !zip.metadata(path).isRegularFile) continue
+                if (remaining <= 0) break
+                val data = Buffer()
+                zip.source(path).use { source ->
+                    while (data.size <= remaining && source.read(data, remaining + 1 - data.size) > 0) {
+                        // Read at most one byte past the budget.
+                    }
+                }
+                if (data.size > remaining) break
+                remaining -= data.size
+                result[name] = data.readByteArray()
+                if (firstOnly) break
+            }
+        }
+    } catch (_: Exception) {
+        // An incomplete or malformed ZIP must not leave partially parsed overlays on the map.
+        return emptyMap()
+    } finally {
+        fs.delete(input, mustExist = false)
+    }
+    return result
+}

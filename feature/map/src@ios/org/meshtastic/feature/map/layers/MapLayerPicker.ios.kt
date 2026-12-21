@@ -17,7 +17,44 @@
 package org.meshtastic.feature.map.layers
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.withContext
+import okio.Buffer
+import okio.FileSystem
+import okio.IOException
+import okio.Path.Companion.toPath
+import okio.use
+import org.meshtastic.core.common.util.ioDispatcher
+import org.meshtastic.core.ui.util.rememberOpenFileLauncher
 
-/** No iOS map host yet, so nothing can open a picker there. Present so the target compiles. */
 @Composable
-actual fun rememberMapLayerPicker(onPick: (PickedMapFile) -> Unit): MapLayerPickerLauncher = MapLayerPickerLauncher {}
+actual fun rememberMapLayerPicker(onPick: (PickedMapFile) -> Unit): MapLayerPickerLauncher {
+    val callback = rememberUpdatedState(onPick)
+    // The Files launcher requests a sandbox copy. Never retain an external security-scoped URL.
+    val open = rememberOpenFileLauncher { uri ->
+        if (uri?.scheme != "file") return@rememberOpenFileLauncher
+        val path = uri.path?.toPath() ?: return@rememberOpenFileLauncher
+        callback.value(
+            PickedMapFile(
+                displayName = path.name,
+                extensionOrMime = path.name.substringAfterLast('.', "").ifBlank { null },
+                read = { limit ->
+                    withContext(ioDispatcher) {
+                        try {
+                            FileSystem.SYSTEM.source(path).use { source ->
+                                val result = Buffer()
+                                while (result.size < limit && source.read(result, limit - result.size) > 0) {
+                                    // The store requests one extra byte so it can distinguish an oversize import.
+                                }
+                                result.readByteArray()
+                            }
+                        } catch (_: IOException) {
+                            null
+                        }
+                    }
+                },
+            ),
+        )
+    }
+    return MapLayerPickerLauncher { open("*/*") }
+}
