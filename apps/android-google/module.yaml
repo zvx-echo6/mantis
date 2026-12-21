@@ -43,7 +43,7 @@ dependencies:
 
 settings:
   android:
-    applicationId: com.geeksville.mesh.google.debug
+    applicationId: com.echo6.mantis.google.debug
     versionName: 2.8.6 (29323487) google
   kotlin:
     ksp:
@@ -80,6 +80,6 @@ plugins:
   android-build-config:
     enabled: true
     flavor: google
-    applicationId: com.geeksville.mesh.google.debug
+    applicationId: com.echo6.mantis.google.debug
     versionCode: 29323487
     versionName: 2.8.6 (29323487) google

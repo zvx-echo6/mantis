@@ -50,8 +50,8 @@ fun generateAndroidBuildConfig(
         |    const val VERSION_NAME: String = ${versionName.quoted()}
         |    const val MIN_FW_VERSION: String = ${(config.getProperty("MIN_FW_VERSION") ?: "").quoted()}
         |    const val ABS_MIN_FW_VERSION: String = ${(config.getProperty("ABS_MIN_FW_VERSION") ?: "").quoted()}
-        |    const val datadogClientToken: String = ${(secrets.getProperty("datadogClientToken") ?: "").quoted()}
-        |    const val datadogApplicationId: String = ${(secrets.getProperty("datadogApplicationId") ?: "").quoted()}
+        |    const val datadogClientToken: String = ${(secrets.getProperty("mantisDatadogClientToken") ?: "").quoted()}
+        |    const val datadogApplicationId: String = ${(secrets.getProperty("mantisDatadogApplicationId") ?: "").quoted()}
         |}
         |
         """.trimMargin()

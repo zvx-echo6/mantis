@@ -9,14 +9,14 @@
 # "<label> (<code>) <flavor>", foss for apps/android-foss. <channel> is dev, release or snapshot, the values of
 # MESHTASTIC_BUILD_CHANNEL, which a CI build exports with MESHTASTIC_BUILD_LABEL and MESHTASTIC_BUILD_CODE (the android-build-config
 # plugin fails a release or snapshot whose module was not stamped with them): release sets the application id both modules
-# carry to com.geeksville.mesh; dev and snapshot keep the committed .<flavor>.debug ids.
+# carry to com.echo6.mantis; dev and snapshot keep the committed .<flavor>.debug ids.
 # With MAPS_API_KEY set, apps/android-google's generated manifest gets that key in place of the tracked default; the
 # Toolchain has no manifest placeholders, so the key can only be written into the file itself.
 # STAMP_ROOT points the script at a copy of the tree (default: this checkout).
 set -euo pipefail
 
 root=${STAMP_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}
-release_id=com.geeksville.mesh
+release_id=com.echo6.mantis
 
 usage() {
   sed -n '2,/^set -euo/{/^set/!p}' "$0" | sed 's/^# \{0,1\}//' >&2
