@@ -21,7 +21,6 @@ import org.meshtastic.core.network.installApiDefaults
 import org.meshtastic.core.network.service.ApiService
 import org.meshtastic.core.network.service.ApiServiceImpl
 import org.meshtastic.core.service.UnreadBadgeSync
-import org.meshtastic.ios.IosBuildConfig
 import platform.Foundation.NSBundle
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -67,17 +66,8 @@ internal object AppLifecycle : LifecycleOwner {
 object IosPlatformBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun buildConfig(): BuildConfigProvider = object : BuildConfigProvider {
-        private val info = NSBundle.mainBundle
-        override val applicationId = IosBuildConfig.APPLICATION_ID
-        override val versionCode =
-            (info.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toIntOrNull() ?: IosBuildConfig.VERSION_CODE
-        override val versionName =
-            info.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: IosBuildConfig.VERSION_NAME
-        override val isDebug = info.objectForInfoDictionaryKey("MantisConfiguration") == "Debug"
-        override val absoluteMinFwVersion = IosBuildConfig.ABS_MIN_FW_VERSION
-        override val minFwVersion = IosBuildConfig.MIN_FW_VERSION
-    }
+    fun buildConfig(): BuildConfigProvider =
+        IosBuildConfigProvider { key -> NSBundle.mainBundle.objectForInfoDictionaryKey(key) as? String }
 
     @Provides
     @Named(PROCESS_LIFECYCLE)

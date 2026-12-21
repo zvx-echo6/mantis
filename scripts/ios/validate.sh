@@ -32,7 +32,7 @@ case "$mode" in
   native-tests|native-radio|native-app)
     test "$(uname -m)" = arm64
     radio=(ble network connections service)
-    app=(navigation database map settings)
+    app=(navigation database map settings iosApp)
     case "$mode" in
       native-radio) suites=("${radio[@]}") ;;
       native-app) suites=("${app[@]}") ;;
