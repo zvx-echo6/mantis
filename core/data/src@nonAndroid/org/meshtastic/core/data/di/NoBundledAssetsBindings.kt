@@ -24,8 +24,8 @@ import dev.zacsweers.metro.SingleIn
 import org.meshtastic.core.data.datasource.BundledAssetReader
 
 /**
- * Desktop and web ship no bundled assets; repositories seed from the network instead. Android binds its own asset
- * reader, so this source set (`jvmWasm`) never compiles into it.
+ * Desktop, iOS and web ship no bundled assets; repositories seed from the network instead. Android binds its own asset
+ * reader, so this source set (`nonAndroid`) never compiles into it.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer

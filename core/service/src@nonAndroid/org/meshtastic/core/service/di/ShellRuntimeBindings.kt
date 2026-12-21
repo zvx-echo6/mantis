@@ -51,9 +51,9 @@ import org.meshtastic.core.service.NoopLocalNetworkAccess
 import org.meshtastic.core.service.ServiceRepositoryImpl
 
 /**
- * The in-process service stack the desktop and web hosts share: service state, the message queue and notification
+ * The in-process service stack the desktop, iOS and web hosts share: service state, the message queue and notification
  * dispatch. Android binds WorkManager and foreground-service implementations of these instead, so this source set
- * (`jvmWasm`) never compiles into it.
+ * (`nonAndroid`) never compiles into it.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer
