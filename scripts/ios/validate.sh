@@ -32,7 +32,7 @@ case "$mode" in
   native-tests|native-radio|native-app)
     test "$(uname -m)" = arm64
     radio=(ble network connections service)
-    app=(navigation database map settings iosApp)
+    app=(navigation database map settings)
     case "$mode" in
       native-radio) suites=("${radio[@]}") ;;
       native-app) suites=("${app[@]}") ;;
@@ -49,20 +49,29 @@ case "$mode" in
     ./kotlin task :iosApp:prepareComposeResourcesForIosIosSimulatorArm64 "${links[@]}"
     test -s "$resources/$strings"
     status=0
+    run_native_suite() {
+      local task=":$1:testIosSimulatorArm64Debug"
+      echo "Running $task"
+      if ! ./kotlin task "$task"; then
+        echo "::error::Failed $task" >&2
+        status=1
+      fi
+    }
+
     for suite in "${suites[@]}"; do
       binary_dir="build/tasks/_${suite}_linkIosSimulatorArm64TestDebug"
       test -d "$binary_dir"
       bundle="$binary_dir/compose-resources"
       mkdir -p "$bundle"
       cp -R "$resources" "$bundle/"
-      task=":$suite:testIosSimulatorArm64Debug"
-      echo "Running $task"
-      if ! ./kotlin task "$task"; then
-        echo "::error::Failed $task" >&2
-        status=1
-      fi
+      run_native_suite "$suite"
       cmp "$resources/$strings" "$bundle/composeResources/$strings"
     done
+    # Generating IosBuildConfig relinks the app test executable and replaces its output directory.
+    # These tests use bundle metadata fixtures only. Run them once without staging library resources.
+    if [[ "$mode" != native-radio ]]; then
+      run_native_suite iosApp
+    fi
     exit "$status"
     ;;
   simulator|device|release) ;;
