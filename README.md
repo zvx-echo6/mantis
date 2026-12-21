@@ -1,8 +1,11 @@
 <p align="center">
-  <img src=".github/mantis.svg" alt="MANTIS" width="160"/>
+  <img src=".github/mantis.svg" alt="MANTIS" width="160"/><br/>
+  <sub>Independent client for Meshtastic® radios</sub>
 </p>
 
 # MANTIS
+
+**Meshtastic Android Now Tolerates iOS, Somehow**
 
 MANTIS brings the shared [Meshtastic® Android](https://github.com/meshtastic/Meshtastic-Android) interface to iPhone. It uses Kotlin Multiplatform and Compose Multiplatform for the app shell, navigation, messaging, maps, settings and radio logic. The iOS app hosts Compose in UIKit.
 
