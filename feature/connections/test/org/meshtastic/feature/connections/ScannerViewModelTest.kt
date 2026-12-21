@@ -17,6 +17,7 @@
 package org.meshtastic.feature.connections
 
 import app.cash.turbine.test
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -32,6 +33,7 @@ import org.meshtastic.core.datastore.model.PendingFirmwareRecovery
 import org.meshtastic.core.model.DeviceType
 import org.meshtastic.core.network.repository.DiscoveredService
 import org.meshtastic.core.testing.ble.FakeBleDevice
+import org.meshtastic.core.testing.support.CapturingLogWriter
 import org.meshtastic.feature.connections.domain.usecase.UsbScanner
 import org.meshtastic.feature.connections.model.DeviceListEntry
 import org.meshtastic.feature.connections.model.DiscoveredDevices
@@ -125,6 +127,7 @@ class ScannerViewModelTest : ScannerViewModelTestFixture() {
 
     @Test
     fun `scan startup failure cooldown prevents immediate retry and allows later manual retry`() = runTest {
+        warmScanFailureStrings()
         var scanAttempts = 0
         bleScanner.defaultScan = flow {
             scanAttempts += 1
@@ -134,17 +137,30 @@ class ScannerViewModelTest : ScannerViewModelTestFixture() {
             )
         }
 
-        viewModel.startBleScan()
-        assertEquals(1, scanAttempts)
-        assertEquals(false, viewModel.isBleScanning.value)
+        // Keep the expected failures observable without symbolizing two native stack traces on the test thread.
+        val previousWriters = Logger.config.logWriterList
+        val logs = CapturingLogWriter()
+        Logger.setLogWriters(logs)
+        try {
+            viewModel.startBleScan()
+            assertEquals(1, scanAttempts)
+            assertEquals(false, viewModel.isBleScanning.value)
 
-        viewModel.startBleScan()
-        assertEquals(1, scanAttempts)
+            viewModel.startBleScan()
+            assertEquals(1, scanAttempts)
 
-        harness.testDispatcher.scheduler.advanceTimeBy(BLE_SCAN_START_FAILURE_RETRY_COOLDOWN.inWholeMilliseconds + 1)
-        viewModel.startBleScan()
+            val cooldownMillis = BLE_SCAN_START_FAILURE_RETRY_COOLDOWN.inWholeMilliseconds
+            harness.testDispatcher.scheduler.advanceTimeBy(cooldownMillis - 1)
+            viewModel.startBleScan()
+            assertEquals(1, scanAttempts)
+            harness.testDispatcher.scheduler.advanceTimeBy(2)
+            viewModel.startBleScan()
 
-        assertEquals(2, scanAttempts)
+            assertEquals(2, scanAttempts)
+            assertEquals(2, logs.entries.count { it.throwable is BleScanStartException })
+        } finally {
+            Logger.setLogWriters(previousWriters)
+        }
     }
 
     @Test
