@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       # Limit concurrent requests when GitHub has few Apple silicon runners available.
-      max-parallel: 3
+      max-parallel: 2
       # Start the simulator suites alongside Xcode. Each remains required before signing.
       matrix:
         check: >-
