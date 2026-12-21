@@ -31,7 +31,7 @@ case "$mode" in
     ;;
   native-tests)
     test "$(uname -m)" = arm64
-    ./kotlin task :navigation:testIosSimulatorArm64Debug :ble:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug \
+    ./kotlin task :navigation:testIosSimulatorArm64Debug :ble:testIosSimulatorArm64Debug :network:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug \
       :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug :service:testIosSimulatorArm64Debug
     exit 0
     ;;
