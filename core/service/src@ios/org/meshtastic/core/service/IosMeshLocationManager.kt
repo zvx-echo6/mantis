@@ -25,7 +25,8 @@ class IosMeshLocationManager(private val repository: LocationRepository) : MeshL
                 var lastAccepted: Long? = null
                 repository.getLocations().collect { fix ->
                     val previous = lastAccepted
-                    if (previous != null && fix.timeMillis - previous in 0 until MIN_INTERVAL_MS) return@collect
+                    // A cached or out-of-order fix must not replace a newer location on the radio.
+                    if (previous != null && fix.timeMillis - previous < MIN_INTERVAL_MS) return@collect
                     val position = phonePosition(
                         latitude = fix.latitude,
                         longitude = fix.longitude,
