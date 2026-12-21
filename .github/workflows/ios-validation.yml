@@ -36,41 +36,60 @@ jobs:
     if: github.repository == 'zvx-echo6/mantis' && (github.event_name != 'pull_request' || github.head_ref != 'upstream')
     name: ${{ matrix.check }} (arm64)
     runs-on: macos-26
-    timeout-minutes: 100
+    # Reuse Kotlin outputs within each Mac. The signing job still starts on a clean runner.
+    timeout-minutes: 160
     strategy:
       fail-fast: false
-      # Limit concurrent requests when GitHub has few Apple silicon runners available.
-      max-parallel: 2
-      # Start the simulator suites alongside Xcode. Each remains required before signing.
       matrix:
         check: >-
-          ${{ fromJSON(inputs.check == 'native' && '["native-radio","native-app"]' ||
+          ${{ fromJSON(inputs.check == 'native' && '["native"]' ||
           inputs.check == 'release' && '["release"]' ||
           inputs.check == 'device' && '["device"]' ||
-          inputs.check == 'simulator' && '["simulator","native-radio","native-app"]' ||
+          inputs.check == 'simulator' && '["simulator","native"]' ||
           inputs.check == 'kotlin' && '["kotlin"]' ||
-          '["simulator","native-app","native-radio","device","kotlin"]') }}
+          '["xcode","native"]') }}
     env:
       KOTLIN_CLI_JAVA_OPTIONS: -Xmx4608m -XX:ActiveProcessorCount=2
       KOTLIN_CLI_NO_WELCOME_BANNER: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
         with:
           ref: ${{ inputs.candidate || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Type check Apple delivery and test profile checks without credentials
-        if: matrix.check == 'kotlin'
+        if: matrix.check == 'xcode' || matrix.check == 'kotlin'
         run: |
           python3 -B scripts/ios/test_signing.py
           xcrun swiftc -typecheck scripts/ios/check-apple-build.swift
-      - name: Compile or exercise the iPhone application
-        run: scripts/ios/validate.sh "${{ matrix.check }}"
+      - name: Compile shared Kotlin and verify notices for both iOS targets
+        if: matrix.check == 'xcode' || matrix.check == 'kotlin'
+        run: scripts/ios/validate.sh kotlin
+      - name: Launch the iPhone simulator and exercise demo navigation
+        id: simulator
+        if: matrix.check == 'xcode' || matrix.check == 'simulator'
+        run: scripts/ios/validate.sh simulator
       - name: Retain only named first-run and simulated radio screenshots
-        if: ${{ !cancelled() && matrix.check == 'simulator' }}
+        if: ${{ !cancelled() && (steps.simulator.outcome == 'success' || steps.simulator.outcome == 'failure') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: MANTIS-demo-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/demo-screenshots/MANTIS-*
           if-no-files-found: error
           retention-days: 7
+      # Keep the other checks visible if one suite fails. No failure is ignored.
+      - name: Build and verify the unsigned iPhone app
+        if: >-
+          ${{ !cancelled() && steps.checkout.outcome == 'success' &&
+          (matrix.check == 'xcode' || matrix.check == 'device') }}
+        run: scripts/ios/validate.sh device
+      - name: Test BLE, networking, connections and radio services on Kotlin Native
+        if: matrix.check == 'native'
+        run: scripts/ios/validate.sh native-radio
+      - name: Test navigation, database, maps and settings on Kotlin Native
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && matrix.check == 'native' }}
+        run: scripts/ios/validate.sh native-app
+      - name: Archive and verify the unsigned iPhone Release
+        if: matrix.check == 'release'
+        run: scripts/ios/validate.sh release
