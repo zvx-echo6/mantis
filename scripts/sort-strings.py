@@ -98,7 +98,8 @@ def sort_strings(xml_path, index_path, schema_xml_path=None):
 if __name__ == "__main__":
     xml_file = 'core/resources/composeResources/values/strings.xml'
     schema_xml_file = 'core/resources/composeResources/values/schema_strings.xml'
-    index_file = '.skills/compose-ui/strings-index.txt'
+    index_file = 'build/strings-index.txt'
+    os.makedirs(os.path.dirname(index_file), exist_ok=True)
 
     if os.path.exists(xml_file):
         sort_strings(xml_file, index_file, schema_xml_file)
