@@ -89,14 +89,21 @@ jobs:
           ' >/dev/null
           # Retried jobs keep the same SHA. Only the latest attempt of each required job counts.
           gh api --paginate --slurp "$path/jobs?filter=all&per_page=100" | jq -e '
+            def passed($step): any(.steps[]; .name == $step and .conclusion == "success");
             [.[].jobs[]] | group_by(.name) | map(max_by(.run_attempt)) |
-            map(.name) == ["device (arm64)", "kotlin (arm64)", "native-app (arm64)", "native-radio (arm64)", "simulator (arm64)"] and
+            map(.name) == ["native (arm64)", "xcode (arm64)"] and
             all(.[];
               .run_id == (env.RUN_ID | tonumber) and .head_sha == env.GITHUB_SHA and
               .status == "completed" and .conclusion == "success" and
-              any(.steps[]; .name == "Compile or exercise the iPhone application" and .conclusion == "success") and
-              (.name != "kotlin (arm64)" or any(.steps[];
-                .name == "Type check Apple delivery and test profile checks without credentials" and .conclusion == "success"))
+              (if .name == "native (arm64)" then
+                passed("Test BLE, networking, connections and radio services on Kotlin Native") and
+                passed("Test navigation, database, maps and settings on Kotlin Native")
+              else
+                passed("Type check Apple delivery and test profile checks without credentials") and
+                passed("Compile shared Kotlin and verify notices for both iOS targets") and
+                passed("Launch the iPhone simulator and exercise demo navigation") and
+                passed("Build and verify the unsigned iPhone app")
+              end)
             )
           ' >/dev/null
           echo "Verified all five checks in run $RUN_ID for $GITHUB_SHA."

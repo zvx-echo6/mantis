@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import org.jetbrains.compose.resources.stringResource
 import org.meshtastic.core.resources.Res
@@ -287,6 +286,8 @@ private fun CopyrightFooter(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable internal expect fun rememberDeviceIllustration(fileName: String): ImageRequest?
+
 @Composable
 private fun NeedHardwareRow(onOpenHardwareLink: () -> Unit, modifier: Modifier = Modifier) {
     // One device per visit: an image that changes on its own needs a pause control (WCAG 2.2.2).
@@ -301,9 +302,8 @@ private fun NeedHardwareRow(onOpenHardwareLink: () -> Unit, modifier: Modifier =
             modifier = Modifier.width(DEVICE_IMAGE_WIDTH).height(DEVICE_IMAGE_HEIGHT),
             contentAlignment = Alignment.Center,
         ) {
-            val imageUri = remember(device.svgFileName) { Res.getUri("files/${device.svgFileName}") }
             AsyncImage(
-                model = ImageRequest.Builder(LocalPlatformContext.current).data(imageUri).build(),
+                model = rememberDeviceIllustration(device.svgFileName),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),
