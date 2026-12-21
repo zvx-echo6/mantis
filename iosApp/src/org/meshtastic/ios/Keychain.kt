@@ -7,11 +7,11 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
+import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -61,10 +61,11 @@ private inline fun <T> Map<String, Any>.withDictionary(block: (CFDictionaryRef) 
 
 /** Device-only items stay available for reconnection after the first unlock. */
 private class Keychain(service: String) {
-    private val base = mapOf(
-        key(kSecClass) to key(kSecClassGenericPassword),
-        key(kSecAttrService) to "com.echo6.mantis.$service",
-    )
+    private val base =
+        mapOf(
+            key(kSecClass) to key(kSecClassGenericPassword),
+            key(kSecAttrService) to "com.echo6.mantis.$service",
+        )
 
     private fun item(account: String) = base + (key(kSecAttrAccount) to account)
 
@@ -81,15 +82,16 @@ private class Keychain(service: String) {
         return bytes.decodeToString()
     }
 
-    fun read(account: String): String? =
-        (query(item(account) + (key(kSecReturnData) to true)) as? NSData)?.let(::text)
+    fun read(account: String): String? = (query(item(account) + (key(kSecReturnData) to true)) as? NSData)?.let(::text)
 
     fun readAll(): Map<String, String> {
-        val request = base + mapOf(
-            key(kSecReturnAttributes) to true,
-            key(kSecReturnData) to true,
-            key(kSecMatchLimit) to key(kSecMatchLimitAll),
-        )
+        val request =
+            base +
+                mapOf(
+                    key(kSecReturnAttributes) to true,
+                    key(kSecReturnData) to true,
+                    key(kSecMatchLimit) to key(kSecMatchLimitAll),
+                )
         val results = query(request) as? List<*> ?: return emptyMap()
         return buildMap {
             for (entry in results.filterIsInstance<Map<*, *>>()) {
@@ -102,17 +104,20 @@ private class Keychain(service: String) {
 
     fun put(account: String, value: String) {
         val bytes = value.encodeToByteArray()
-        val payload = mapOf(
-            key(kSecValueData) to bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) },
-            key(kSecAttrAccessible) to key(kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly),
-        )
+        val payload =
+            mapOf(
+                key(kSecValueData) to
+                    bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) },
+                key(kSecAttrAccessible) to key(kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly),
+            )
         val query = item(account)
         val added = (query + payload).withDictionary { SecItemAdd(it, null) }
-        val status = if (added == errSecDuplicateItem) {
-            query.withDictionary { match -> payload.withDictionary { SecItemUpdate(match, it) } }
-        } else {
-            added
-        }
+        val status =
+            if (added == errSecDuplicateItem) {
+                query.withDictionary { match -> payload.withDictionary { SecItemUpdate(match, it) } }
+            } else {
+                added
+            }
         check(status == errSecSuccess) { "Cannot store this item in the iOS Keychain ($status)" }
     }
 
@@ -142,10 +147,13 @@ class IosRadioKeys : SecurityKeyBackupStore {
         decode<RadioKeys>(it)?.asKeys()
     }
 
-    override fun all(): Map<Int, StoredSecurityKeys> = keychain.readAll().mapNotNull { (account, json) ->
-        val node = account.toIntOrNull() ?: return@mapNotNull null
-        decode<RadioKeys>(json)?.let { node to it.asKeys() }
-    }.toMap()
+    override fun all(): Map<Int, StoredSecurityKeys> = keychain
+        .readAll()
+        .mapNotNull { (account, json) ->
+            val node = account.toIntOrNull() ?: return@mapNotNull null
+            decode<RadioKeys>(json)?.let { node to it.asKeys() }
+        }
+        .toMap()
 
     override fun save(
         nodeNum: Int,
@@ -161,8 +169,7 @@ class IosRadioKeys : SecurityKeyBackupStore {
     override fun delete(nodeNum: Int) = keychain.remove(nodeNum.toString())
 }
 
-@Serializable
-private class Passphrase(val value: String, val boots: Int, val hours: Int, val maxSessionSeconds: Int)
+@Serializable private class Passphrase(val value: String, val boots: Int, val hours: Int, val maxSessionSeconds: Int)
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)

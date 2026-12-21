@@ -19,7 +19,8 @@ import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.coroutines.resume
 
-private val center get() = UNUserNotificationCenter.currentNotificationCenter()
+private val center
+    get() = UNUserNotificationCenter.currentNotificationCenter()
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -27,15 +28,16 @@ class IosNotifications(private val prefs: NotificationPrefs) : NotificationManag
     override suspend fun dispatch(notification: Notification): Boolean {
         if (!prefs.allows(notification.category) || !canNotify()) return false
         val tag = notification.tag ?: NSUUID.UUID().UUIDString
-        val content = UNMutableNotificationContent().apply {
-            setTitle(notification.title)
-            setBody(notification.message)
-            setCategoryIdentifier(notification.category.name)
-            notification.deepLink?.let { setUserInfo(mapOf("route" to it)) }
-            if (!notification.isSilent && (!notification.onlyAlertOnce || !isDelivered(tag))) {
-                setSound(UNNotificationSound.defaultSound())
+        val content =
+            UNMutableNotificationContent().apply {
+                setTitle(notification.title)
+                setBody(notification.message)
+                setCategoryIdentifier(notification.category.name)
+                notification.deepLink?.let { setUserInfo(mapOf("route" to it)) }
+                if (!notification.isSilent && (!notification.onlyAlertOnce || !isDelivered(tag))) {
+                    setSound(UNNotificationSound.defaultSound())
+                }
             }
-        }
         val request = UNNotificationRequest.requestWithIdentifier(tag, content, null)
         return suspendCancellableCoroutine { continuation ->
             center.addNotificationRequest(request) { error -> continuation.resume(error == null) }
@@ -54,8 +56,9 @@ class IosNotifications(private val prefs: NotificationPrefs) : NotificationManag
     private suspend fun isDelivered(tag: String): Boolean = suspendCancellableCoroutine { continuation ->
         center.getDeliveredNotificationsWithCompletionHandler { delivered ->
             continuation.resume(
-                delivered.orEmpty().filterIsInstance<platform.UserNotifications.UNNotification>()
-                    .any { it.request.identifier == tag },
+                delivered.orEmpty().filterIsInstance<platform.UserNotifications.UNNotification>().any {
+                    it.request.identifier == tag
+                },
             )
         }
     }

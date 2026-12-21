@@ -39,14 +39,16 @@ internal interface IosAppGraph : ViewModelGraph {
 
 internal object AppLifecycle : LifecycleOwner {
     private val registry = LifecycleRegistry(this)
-    override val lifecycle: Lifecycle get() = registry
+    override val lifecycle: Lifecycle
+        get() = registry
 
     init {
-        registry.currentState = when (UIApplication.sharedApplication.applicationState) {
-            UIApplicationState.UIApplicationStateActive -> Lifecycle.State.RESUMED
-            UIApplicationState.UIApplicationStateBackground -> Lifecycle.State.CREATED
-            else -> Lifecycle.State.STARTED
-        }
+        registry.currentState =
+            when (UIApplication.sharedApplication.applicationState) {
+                UIApplicationState.UIApplicationStateActive -> Lifecycle.State.RESUMED
+                UIApplicationState.UIApplicationStateBackground -> Lifecycle.State.CREATED
+                else -> Lifecycle.State.STARTED
+            }
         observe(UIApplicationWillEnterForegroundNotification, Lifecycle.State.STARTED)
         observe(UIApplicationDidBecomeActiveNotification, Lifecycle.State.RESUMED)
         observe(UIApplicationWillResignActiveNotification, Lifecycle.State.STARTED)
@@ -69,8 +71,8 @@ object IosPlatformBindings {
         private val info = NSBundle.mainBundle
         override val applicationId = IosBuildConfig.APPLICATION_ID
         override val versionCode = IosBuildConfig.VERSION_CODE
-        override val versionName = info.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
-            ?: IosBuildConfig.VERSION_NAME
+        override val versionName =
+            info.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: IosBuildConfig.VERSION_NAME
         override val isDebug = info.objectForInfoDictionaryKey("MantisConfiguration") == "Debug"
         override val absoluteMinFwVersion = IosBuildConfig.ABS_MIN_FW_VERSION
         override val minFwVersion = IosBuildConfig.MIN_FW_VERSION

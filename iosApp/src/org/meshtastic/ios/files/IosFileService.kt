@@ -22,36 +22,41 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
-import okio.FileSystem
-import okio.Path.Companion.toPath
+import kotlinx.coroutines.withContext
 import okio.BufferedSink
 import okio.BufferedSource
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import okio.buffer
 import okio.use
 import org.meshtastic.core.common.util.CommonUri
 import org.meshtastic.core.repository.FileService
-import platform.Foundation.NSURL
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
-import platform.UIKit.UIWindow
-import platform.UIKit.UIWindowScene
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
+import platform.UIKit.UIWindow
+import platform.UIKit.UIWindowScene
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import kotlin.coroutines.resume
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class IosFileService : FileService {
     override suspend fun write(uri: CommonUri, block: suspend (BufferedSink) -> Unit): Boolean {
         val filePath = NSURL.URLWithString(uri.toString())?.takeIf { it.isFileURL() }?.path ?: return false
-        if (filePath.toPath(normalize = true).parent != (NSTemporaryDirectory() + "MantisExports").toPath(normalize = true)) return access(uri) { path ->
-            FileSystem.SYSTEM.sink(path.toPath()).buffer().use { sink -> block(sink) }
+        if (
+            filePath.toPath(normalize = true).parent !=
+            (NSTemporaryDirectory() + "MantisExports").toPath(normalize = true)
+        ) {
+            return access(uri) { path ->
+                FileSystem.SYSTEM.sink(path.toPath()).buffer().use { sink -> block(sink) }
+            }
         }
         return try {
             FileSystem.SYSTEM.sink(filePath.toPath()).buffer().use { sink -> block(sink) }
@@ -88,13 +93,16 @@ class IosFileService : FileService {
     }
 }
 
-
 private var activeExportDelegate: ExportPickerDelegate? = null
-private class ExportPickerDelegate(private val done: (Boolean) -> Unit) : NSObject(), UIDocumentPickerDelegateProtocol {
+
+private class ExportPickerDelegate(private val done: (Boolean) -> Unit) :
+    NSObject(),
+    UIDocumentPickerDelegateProtocol {
     override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
         activeExportDelegate = null
         done(true)
     }
+
     override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
         activeExportDelegate = null
         done(false)
@@ -103,30 +111,32 @@ private class ExportPickerDelegate(private val done: (Boolean) -> Unit) : NSObje
 
 private suspend fun exportFile(path: String): Boolean = withContext(Dispatchers.Main) {
     suspendCancellableCoroutine { continuation ->
-    val url = NSURL.fileURLWithPath(path)
-    val picker = UIDocumentPickerViewController(forExportingURLs = listOf(url), asCopy = true)
-    val window = activeWindow()
-    val root = window?.rootViewController
-    if (root == null || activeExportDelegate != null) {
-        continuation.resume(false)
-        return@suspendCancellableCoroutine
-    }
-    var presenter: platform.UIKit.UIViewController = root
-    while (presenter.presentedViewController != null) presenter = presenter.presentedViewController!!
-    val delegate = ExportPickerDelegate { success -> if (continuation.isActive) continuation.resume(success) }
-    activeExportDelegate = delegate
-    picker.delegate = delegate
-    continuation.invokeOnCancellation {
-        dispatch_async(dispatch_get_main_queue()) {
-            if (activeExportDelegate === delegate) {
-                activeExportDelegate = null
-                picker.dismissViewControllerAnimated(false, completion = null)
+        val url = NSURL.fileURLWithPath(path)
+        val picker = UIDocumentPickerViewController(forExportingURLs = listOf(url), asCopy = true)
+        val window = activeWindow()
+        val root = window?.rootViewController
+        if (root == null || activeExportDelegate != null) {
+            continuation.resume(false)
+            return@suspendCancellableCoroutine
+        }
+        var presenter: platform.UIKit.UIViewController = root
+        while (presenter.presentedViewController != null) presenter = presenter.presentedViewController!!
+        val delegate = ExportPickerDelegate { success -> if (continuation.isActive) continuation.resume(success) }
+        activeExportDelegate = delegate
+        picker.delegate = delegate
+        continuation.invokeOnCancellation {
+            dispatch_async(dispatch_get_main_queue()) {
+                if (activeExportDelegate === delegate) {
+                    activeExportDelegate = null
+                    picker.dismissViewControllerAnimated(false, completion = null)
+                }
             }
         }
-    }
-    presenter.presentViewController(picker, animated = true, completion = null)
+        presenter.presentViewController(picker, animated = true, completion = null)
     }
 }
 
-private fun activeWindow(): UIWindow? = UIApplication.sharedApplication.connectedScenes
-    .filterIsInstance<UIWindowScene>().firstNotNullOfOrNull { it.keyWindow }
+private fun activeWindow(): UIWindow? =
+    UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>().firstNotNullOfOrNull {
+        it.keyWindow
+    }

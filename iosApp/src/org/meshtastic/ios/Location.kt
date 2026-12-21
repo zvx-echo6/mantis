@@ -37,51 +37,54 @@ import platform.Foundation.NSDate
 import platform.Foundation.timeIntervalSince1970
 import platform.darwin.NSObject
 
-private fun CLLocationManager.authorized() =
-    authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
-        authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
+private fun CLLocationManager.authorized() = authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
+    authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
 
 private data class Reading(val granted: Boolean, val precise: Boolean, val fix: Location? = null)
 
 /** Never prompts on subscription. Only the permission UI requests access. */
 private fun readings(): Flow<Reading> = callbackFlow {
     val manager = CLLocationManager()
-    val observer = object : NSObject(), CLLocationManagerDelegateProtocol {
-        override fun locationManagerDidChangeAuthorization(manager: CLLocationManager) {
-            val granted = manager.authorized()
-            trySend(Reading(granted, false))
-            if (granted) manager.startUpdatingLocation() else manager.stopUpdatingLocation()
-        }
-
-        override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
-            val last = didUpdateLocations.lastOrNull() as? CLLocation ?: return
-            if (!manager.authorized() || last.horizontalAccuracy < 0) return
-            // Core Location may first deliver a cached position from a previous session.
-            val age = NSDate().timeIntervalSince1970 - last.timestamp.timeIntervalSince1970
-            if (age !in -5.0..60.0) return
-            val precise = manager.accuracyAuthorization == CLAccuracyAuthorization.CLAccuracyAuthorizationFullAccuracy
-            val position = last.coordinate.useContents {
-                Location(
-                    latitude = latitude,
-                    longitude = longitude,
-                    altitudeMeters = last.ellipsoidalAltitude.takeIf { last.verticalAccuracy >= 0 },
-                    mslAltitudeMeters = last.altitude.takeIf { last.verticalAccuracy >= 0 },
-                    accuracyMeters = last.horizontalAccuracy.toFloat(),
-                    speedMetersPerSecond = last.speed.takeIf { it >= 0 }?.toFloat(),
-                    bearingDegrees = last.course.takeIf { it >= 0 }?.toFloat(),
-                    timeMillis = (last.timestamp.timeIntervalSince1970 * 1_000).toLong(),
-                )
+    val observer =
+        object : NSObject(), CLLocationManagerDelegateProtocol {
+            override fun locationManagerDidChangeAuthorization(manager: CLLocationManager) {
+                val granted = manager.authorized()
+                trySend(Reading(granted, false))
+                if (granted) manager.startUpdatingLocation() else manager.stopUpdatingLocation()
             }
-            trySend(Reading(true, precise, position))
+
+            override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
+                val last = didUpdateLocations.lastOrNull() as? CLLocation ?: return
+                if (!manager.authorized() || last.horizontalAccuracy < 0) return
+                // Core Location may first deliver a cached position from a previous session.
+                val age = NSDate().timeIntervalSince1970 - last.timestamp.timeIntervalSince1970
+                if (age !in -5.0..60.0) return
+                val precise =
+                    manager.accuracyAuthorization == CLAccuracyAuthorization.CLAccuracyAuthorizationFullAccuracy
+                val position =
+                    last.coordinate.useContents {
+                        Location(
+                            latitude = latitude,
+                            longitude = longitude,
+                            altitudeMeters = last.ellipsoidalAltitude.takeIf { last.verticalAccuracy >= 0 },
+                            mslAltitudeMeters = last.altitude.takeIf { last.verticalAccuracy >= 0 },
+                            accuracyMeters = last.horizontalAccuracy.toFloat(),
+                            speedMetersPerSecond = last.speed.takeIf { it >= 0 }?.toFloat(),
+                            bearingDegrees = last.course.takeIf { it >= 0 }?.toFloat(),
+                            timeMillis = (last.timestamp.timeIntervalSince1970 * 1_000).toLong(),
+                        )
+                    }
+                trySend(Reading(true, precise, position))
+            }
         }
-    }
     manager.delegate = observer
     observer.locationManagerDidChangeAuthorization(manager)
     awaitClose {
         manager.stopUpdatingLocation()
         if (manager.delegate === observer) manager.delegate = null
     }
-}.flowOn(Dispatchers.Main.immediate)
+}
+    .flowOn(Dispatchers.Main.immediate)
 
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
@@ -110,7 +113,8 @@ class IosPhoneLocation : PhoneLocationProvider {
         PhoneLocationState(
             permissionGranted = reading.granted,
             providerEnabled = reading.granted,
-            location = reading.fix?.let {
+            location =
+            reading.fix?.let {
                 PhoneLocation(
                     latitude = it.latitude,
                     longitude = it.longitude,
@@ -135,17 +139,19 @@ class IosCompass : CompassHeadingProvider {
             return@callbackFlow
         }
         val manager = CLLocationManager()
-        val observer = object : NSObject(), CLLocationManagerDelegateProtocol {
-            override fun locationManager(manager: CLLocationManager, didUpdateHeading: CLHeading) {
-                if (didUpdateHeading.headingAccuracy < 0) return
-                trySend(HeadingState(heading = didUpdateHeading.magneticHeading.toFloat()))
+        val observer =
+            object : NSObject(), CLLocationManagerDelegateProtocol {
+                override fun locationManager(manager: CLLocationManager, didUpdateHeading: CLHeading) {
+                    if (didUpdateHeading.headingAccuracy < 0) return
+                    trySend(HeadingState(heading = didUpdateHeading.magneticHeading.toFloat()))
+                }
             }
-        }
         manager.delegate = observer
         manager.startUpdatingHeading()
         awaitClose {
             manager.stopUpdatingHeading()
             if (manager.delegate === observer) manager.delegate = null
         }
-    }.flowOn(Dispatchers.Main.immediate)
+    }
+        .flowOn(Dispatchers.Main.immediate)
 }

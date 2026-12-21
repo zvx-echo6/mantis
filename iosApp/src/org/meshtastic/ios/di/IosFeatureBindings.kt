@@ -43,18 +43,23 @@ interface IosFeatureBindings {
         @Provides fun docTranslation(): DocTranslationService = NoOpDocTranslator()
 
         // The iOS HUD has no camera preview or pose pipeline yet. Let the UI display its fallback.
-        @Provides fun cameraPose(): CameraPoseProvider = object : CameraPoseProvider {
+        @Provides
+        fun cameraPose(): CameraPoseProvider = object : CameraPoseProvider {
             override fun poseUpdates() = flowOf(CameraPoseState(hasSensor = false))
         }
 
-        @Provides fun pressure(): PhonePressureProvider = object : PhonePressureProvider {
+        @Provides
+        fun pressure(): PhonePressureProvider = object : PhonePressureProvider {
             override fun pressureUpdates() = emptyFlow<Float>()
         }
 
         // core/takserver reports isSupported=false on iOS and never issues credentials.
-        @Provides fun takStore(): TakCertificateStore = object : TakCertificateStore {
+        @Provides
+        fun takStore(): TakCertificateStore = object : TakCertificateStore {
             override fun load(): TakCertificateMaterial? = null
+
             override fun save(material: TakCertificateMaterial) = error("The iOS TAK server is unavailable")
+
             override fun clear() = Unit
         }
     }
