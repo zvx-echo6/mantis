@@ -6,9 +6,25 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B80000000000000000000001 /* NavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80000000000000000000002; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B80000000000000000000003 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5C428D8D49DE9B4FE92CA3DF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EBADC742E15BFA0F64A10094;
+			remoteInfo = MANTIS;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		B5CA0C6D31B66EF4CF7614F8 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.info; name = Info.plist; path = src/Info.plist; sourceTree = "<group>"; };
 		A49CFD63DEA202D2D91DB9D3 /* MANTIS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MANTIS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B80000000000000000000002 /* NavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITests/NavigationTests.swift; sourceTree = SOURCE_ROOT; };
+		B80000000000000000000004 /* MantisUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MantisUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -45,6 +61,7 @@
 			children = (
 				94B4317B4C9F889501505013 /* Products */,
 				B5CA0C6D31B66EF4CF7614F8 /* Info.plist */,
+				B80000000000000000000002 /* NavigationTests.swift */,
 				21A598F0A89A5FBE9878140A /* src */,
 			);
 			sourceTree = "<group>";
@@ -52,6 +69,7 @@
 		94B4317B4C9F889501505013 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				B80000000000000000000004 /* MantisUITests.xctest */,
 				A49CFD63DEA202D2D91DB9D3 /* MANTIS.app */,
 			);
 			name = Products;
@@ -81,6 +99,17 @@
 			productReference = A49CFD63DEA202D2D91DB9D3 /* MANTIS.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B80000000000000000000005 /* MantisUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B80000000000000000000006;
+			buildPhases = (B80000000000000000000007,);
+			buildRules = ();
+			dependencies = (B80000000000000000000008,);
+			name = MantisUITests;
+			productName = MantisUITests;
+			productReference = B80000000000000000000004;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -88,6 +117,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
+				TargetAttributes = {
+					B80000000000000000000005 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = EBADC742E15BFA0F64A10094;
+					};
+				};
 				LastSwiftUpdateCheck = 2630;
 				LastUpgradeCheck = 2700;
 			};
@@ -106,6 +141,7 @@
 			projectRoot = "";
 			targets = (
 				EBADC742E15BFA0F64A10094 /* MANTIS */,
+				B80000000000000000000005 /* MantisUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -137,7 +173,21 @@
 			isa = PBXSourcesBuildPhase;
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B80000000000000000000007 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (B80000000000000000000001,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B80000000000000000000008 = {
+			isa = PBXTargetDependency;
+			target = EBADC742E15BFA0F64A10094;
+			targetProxy = B80000000000000000000003;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0FD5E7EEE286A5FAF63D1539 /* Debug */ = {
@@ -323,6 +373,34 @@
 			};
 			name = Debug;
 		};
+		B80000000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.echo6.mantis.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MANTIS;
+			};
+			name = Debug;
+		};
+		B8000000000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.echo6.mantis.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MANTIS;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -341,6 +419,12 @@
 				6CD6CB9D41B52B06A838D3A9 /* Debug */,
 				481085C97D8C317376B31672 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B80000000000000000000006 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (B80000000000000000000009, B8000000000000000000000A,);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
