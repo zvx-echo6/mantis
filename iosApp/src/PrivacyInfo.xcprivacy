@@ -22,6 +22,15 @@
                 <string>35F9.1</string>
             </array>
         </dict>
+        <!-- Kable keeps this app's Bluetooth restoration identifier in its own defaults. -->
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>CA92.1</string>
+            </array>
+        </dict>
     </array>
 </dict>
 </plist>
