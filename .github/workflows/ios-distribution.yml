@@ -7,6 +7,11 @@ on:
         type: string
         description: Full reviewed commit SHA at the tip of dev or main
         required: true
+      validation_run:
+        type: string
+        description: Optional successful full iOS validation run ID for this exact revision
+        required: false
+        default: ''
       build_number:
         type: string
         description: Positive build number higher than previous Apple builds
@@ -49,14 +54,60 @@ jobs:
           esac
 
   validation:
+    if: inputs.validation_run == ''
     needs: source
     uses: ./.github/workflows/ios-validation.yml
     with:
       candidate: ${{ github.sha }}
 
+  confirm:
+    needs: source
+    if: inputs.validation_run != ''
+    name: Confirm all five checks for this revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Verify the completed owner-dispatched validation run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.validation_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == zvx-echo6/mantis && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
+          [[ "$GITHUB_REF" == refs/heads/dev || "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          path="repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+          gh api "$path" | jq -e '
+            .path == ".github/workflows/ios-validation.yml" and .event == "workflow_dispatch" and
+            .repository.id == (env.GITHUB_REPOSITORY_ID | tonumber) and .head_repository.id == .repository.id and
+            .actor.login == env.GITHUB_REPOSITORY_OWNER and .triggering_actor.login == .actor.login and
+            .head_branch == env.GITHUB_REF_NAME and .head_sha == env.GITHUB_SHA and
+            .status == "completed" and .conclusion == "success"
+          ' >/dev/null
+          # Retried jobs keep the same SHA. Only the latest attempt of each required job counts.
+          gh api --paginate --slurp "$path/jobs?filter=all&per_page=100" | jq -e '
+            [.[].jobs[]] | group_by(.name) | map(max_by(.run_attempt)) |
+            map(.name) == ["device (arm64)", "kotlin (arm64)", "native-app (arm64)", "native-radio (arm64)", "simulator (arm64)"] and
+            all(.[];
+              .run_id == (env.RUN_ID | tonumber) and .head_sha == env.GITHUB_SHA and
+              .status == "completed" and .conclusion == "success" and
+              any(.steps[]; .name == "Compile or exercise the iPhone application" and .conclusion == "success") and
+              (.name != "kotlin (arm64)" or any(.steps[];
+                .name == "Type check Apple delivery and test profile checks without credentials" and .conclusion == "success"))
+            )
+          ' >/dev/null
+          echo "Verified all five checks in run $RUN_ID for $GITHUB_SHA."
+
   sign:
-    if: github.run_attempt == '1' && github.actor == github.repository_owner && github.triggering_actor == github.actor
-    needs: validation
+    needs: [source, validation, confirm]
+    if: >-
+      ${{ !cancelled() && needs.source.result == 'success' &&
+      github.run_attempt == '1' && github.actor == github.repository_owner && github.triggering_actor == github.actor &&
+      ((inputs.validation_run == '' && needs.validation.result == 'success' && needs.confirm.result == 'skipped') ||
+       (inputs.validation_run != '' && needs.confirm.result == 'success' && needs.validation.result == 'skipped')) }}
     runs-on: macos-26
     timeout-minutes: 140
     environment: ${{ inputs.destination == 'testflight' && 'mantis-testflight' || 'mantis-device' }}
