@@ -46,6 +46,20 @@ final class NavigationTests: XCTestCase {
         tap("Nodes", in: app)
         XCTAssertTrue(nodes.waitForExistence(timeout: 20))
         XCTAssertEqual(app.state, .runningForeground)
+
+        tap("Settings", in: app)
+        XCTAssertTrue(app.descendants(matching: .any).matching(search).firstMatch.waitForExistence(timeout: 20))
+        let about = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "About")).firstMatch
+        // The Info section is below the radio settings. Scroll the real settings list to reach it.
+        for _ in 0..<8 {
+            if about.exists && about.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(about.exists && about.isHittable, "Cannot reach Settings → About")
+        about.tap()
+        let expansion = NSPredicate(format: "label CONTAINS %@", "Meshtastic Android Now Tolerates iOS, Somehow")
+        XCTAssertTrue(app.descendants(matching: .any).matching(expansion).firstMatch.waitForExistence(timeout: 20))
+        capture("MANTIS-About", app)
     }
 
     @MainActor
