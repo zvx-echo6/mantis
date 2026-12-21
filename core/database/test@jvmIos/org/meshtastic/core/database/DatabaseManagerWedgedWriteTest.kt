@@ -80,12 +80,12 @@ class DatabaseManagerWedgedWriteTest : DatabaseManagerTestFixture() {
         assertTrue(laterDb === replacement, "later calls must run on the replacement pool")
 
         // The abandoned block still owns its writer registration until it eventually returns.
-        assertEquals(1 to 0, manager.debugWriterCounts())
+        assertEquals(1 to 0, subject.debugWriterCounts())
         releaseWedge.complete(Unit)
         runCurrent()
         assertEquals(
             0 to 0,
-            manager.debugWriterCounts(),
+            subject.debugWriterCounts(),
             "an abandoned block must still deregister when it returns",
         )
     }
@@ -159,7 +159,7 @@ class DatabaseManagerWedgedWriteTest : DatabaseManagerTestFixture() {
         assertTrue(completedNormally, "the abandoned block must be allowed to finish its critical section")
         assertFalse(observedCancellation)
         assertEquals(1, invocationCount, "a started callback must never be replayed automatically")
-        assertEquals(0 to 0, manager.debugWriterCounts())
+        assertEquals(0 to 0, subject.debugWriterCounts())
     }
 
     /**
@@ -200,7 +200,7 @@ class DatabaseManagerWedgedWriteTest : DatabaseManagerTestFixture() {
 
         releaseParked.complete(Unit)
         assertTrue(parked.await().isSuccess)
-        assertEquals(0 to 0, manager.debugWriterCounts())
+        assertEquals(0 to 0, subject.debugWriterCounts())
     }
 
     /**
@@ -239,7 +239,7 @@ class DatabaseManagerWedgedWriteTest : DatabaseManagerTestFixture() {
         assertEquals(abandonedCallbacks, startedCallbacks, "no further callback may be parked on the wedged pool")
         assertEquals(
             abandonedCallbacks to 0,
-            manager.debugWriterCounts(),
+            subject.debugWriterCounts(),
             "a rejected call must not add a writer registration",
         )
         assertTrue(manager.currentDb.value === wedgedPool)
@@ -250,7 +250,7 @@ class DatabaseManagerWedgedWriteTest : DatabaseManagerTestFixture() {
 
         releaseWedges.complete(Unit)
         runCurrent()
-        assertEquals(0 to 0, manager.debugWriterCounts())
+        assertEquals(0 to 0, subject.debugWriterCounts())
     }
 
     /**

@@ -98,7 +98,7 @@ class DatabaseManagerShutdownTest : DatabaseManagerTestFixture() {
         assertTrue(closeJob.isCompleted, "shutdown must return after the bounded writer-drain timeout")
         assertTrue(manager.closedDatabases.isEmpty(), "a writer may still resume, so no pool is safe to close")
         assertTrue(manager.deletedDatabaseNames.isEmpty(), "no reachable database file may be retired")
-        assertFalse(manager.debugAcceptingWrites())
+        assertFalse(subject.debugAcceptingWrites())
 
         releaseWriter.complete(Unit)
         writerJob.join()
@@ -126,7 +126,7 @@ class DatabaseManagerShutdownTest : DatabaseManagerTestFixture() {
         runCurrent()
 
         assertTrue(closeJob.isCompleted, "shutdown must return after its manager-job cancellation bound")
-        assertFalse(manager.debugAcceptingWrites(), "shutdown must leave a terminal admission boundary")
+        assertFalse(subject.debugAcceptingWrites(), "shutdown must leave a terminal admission boundary")
         assertTrue(manager.closedDatabases.isEmpty(), "the blocked manager job may still reach its database")
         assertTrue(manager.deletedDatabaseNames.isEmpty(), "physical retirement must be skipped with live work")
         manager.close()
@@ -177,7 +177,7 @@ class DatabaseManagerShutdownTest : DatabaseManagerTestFixture() {
         writerStarted.await()
         val closeJob = launch { manager.close() }
         runCurrent()
-        assertFalse(manager.debugAcceptingWrites())
+        assertFalse(subject.debugAcceptingWrites())
 
         var rejectedWriterRan = false
         assertFailsWith<IllegalStateException> {
@@ -255,7 +255,7 @@ class DatabaseManagerShutdownTest : DatabaseManagerTestFixture() {
             }
         buildStarted.await()
         val closeJob = async(Dispatchers.Default) { manager.close() }
-        while (manager.debugAcceptingWrites()) yield()
+        while (subject.debugAcceptingWrites()) yield()
 
         releaseBuild.complete(Unit)
 
@@ -428,7 +428,7 @@ class DatabaseManagerShutdownTest : DatabaseManagerTestFixture() {
 
         assertEquals(
             recoveries,
-            manager.debugDetachedPoolCount(),
+            subject.debugDetachedPoolCount(),
             "every replaced pool must be retained until close",
         )
         assertTrue(manager.closedDatabases.isEmpty(), "recovery must never close a pool a consumer may still hold")

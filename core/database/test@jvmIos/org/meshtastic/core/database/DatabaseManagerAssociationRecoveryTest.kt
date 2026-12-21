@@ -205,7 +205,7 @@ class DatabaseManagerAssociationRecoveryTest : DatabaseManagerTestFixture() {
         val prefs = armableDs.data.first()
         assertNull(prefs[stringPreferencesKey("pending_source_db_for:ADDRB")])
         assertNull(prefs[stringPreferencesKey("pending_destination_db_for:ADDRB")])
-        assertFalse(manager.debugWriterGateArmed())
+        assertFalse(subject.debugWriterGateArmed())
     }
 
     @Test
@@ -310,7 +310,7 @@ class DatabaseManagerAssociationRecoveryTest : DatabaseManagerTestFixture() {
 
         assertTrue(recovery.isCancelled, "recovery caller should observe cancellation after the durable commit")
         assertTrue(
-            manager.debugIsLogicallyRetired(sourceName),
+            subject.debugIsLogicallyRetired(sourceName),
             "the published source must remain eviction-protected",
         )
         assertTrue(
@@ -475,8 +475,8 @@ class DatabaseManagerAssociationRecoveryTest : DatabaseManagerTestFixture() {
 
         assertNotNull(caught, "fatal failure must propagate")
         assertEquals(source, manager.currentDb.value, "source remains canonical before the commit boundary")
-        assertFalse(manager.debugWriterGateArmed(), "fatal failure must release writer admission")
-        val (writers, waiters) = manager.debugWriterCounts()
+        assertFalse(subject.debugWriterGateArmed(), "fatal failure must release writer admission")
+        val (writers, waiters) = subject.debugWriterCounts()
         assertEquals(0, writers)
         assertEquals(0, waiters)
         val prefs = armableDs.data.first()
@@ -499,8 +499,8 @@ class DatabaseManagerAssociationRecoveryTest : DatabaseManagerTestFixture() {
 
         assertNotNull(caught, "fatal failure must propagate")
         assertEquals(destination, manager.currentDb.value, "destination remains canonical after merge commit")
-        assertFalse(manager.debugWriterGateArmed(), "fatal failure must release writer admission")
-        val (writers, waiters) = manager.debugWriterCounts()
+        assertFalse(subject.debugWriterGateArmed(), "fatal failure must release writer admission")
+        val (writers, waiters) = subject.debugWriterCounts()
         assertEquals(0, writers)
         assertEquals(0, waiters)
         val prefs = armableDs.data.first()

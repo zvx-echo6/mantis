@@ -63,6 +63,12 @@ abstract class DatabaseManagerTestFixture {
     protected lateinit var armableDs: ArmableDataStore
     protected lateinit var dispatchers: CoroutineDispatchers
     protected lateinit var manager: TestDatabaseManager
+
+    // Internal members of DatabaseManager live in the production KLIB. Referring to them through the test
+    // subclass produces unresolved inherited symbols on Kotlin/Native. Both views use the same live instance.
+    protected val subject: DatabaseManager
+        get() = manager
+
     protected val managers = mutableListOf<TestDatabaseManager>()
     protected val retiredDbNamesKey = stringSetPreferencesKey(DatabaseConstants.RETIRED_DB_NAMES_KEY)
 
@@ -127,8 +133,8 @@ abstract class DatabaseManagerTestFixture {
         assertEquals("database connection closed", failure.message)
         assertEquals(1, invocationCount, "a started callback must never be replayed automatically")
         assertTrue(manager.currentDb.value === replacement)
-        assertFalse(manager.debugWriterGateArmed())
-        val (writers, waiters) = manager.debugWriterCounts()
+        assertFalse(subject.debugWriterGateArmed())
+        val (writers, waiters) = subject.debugWriterCounts()
         assertEquals(0, writers, "the original writer registration must balance")
         assertEquals(0, waiters, "the failure path must not leak drain waiters")
     }

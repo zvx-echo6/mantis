@@ -49,7 +49,7 @@ class DatabaseManagerRetirementTest : DatabaseManagerTestFixture() {
         val sourceMyNode = sourceDb.nodeInfoDao().getMyNodeInfo().first()
         assertNull(sourceMyNode, "source read must succeed (pool open); source content is empty by default")
 
-        val (writers, waiters) = manager.debugWriterCounts()
+        val (writers, waiters) = subject.debugWriterCounts()
         assertEquals(0, writers, "no leaked writers after association")
         assertEquals(0, waiters, "no pending drain waiters after association")
         assertTrue(buildDbName("addrB") in armableDs.data.first()[retiredDbNamesKey].orEmpty())
@@ -127,7 +127,7 @@ class DatabaseManagerRetirementTest : DatabaseManagerTestFixture() {
 
         assertTrue(retiredName !in manager.deletedDatabaseNames)
         assertTrue(retiredName in armableDs.data.first()[retiredDbNamesKey].orEmpty())
-        assertFalse(manager.debugAcceptingWrites())
+        assertFalse(subject.debugAcceptingWrites())
 
         manager.failCloseFor = null
         manager.close()

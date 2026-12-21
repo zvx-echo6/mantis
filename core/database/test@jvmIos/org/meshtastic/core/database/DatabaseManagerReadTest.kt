@@ -50,8 +50,8 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
             manager.withReadDb { database ->
                 invocationCount += 1
                 assertTrue(database === original)
-                assertEquals(0 to 0, manager.debugWriterCounts())
-                assertFalse(manager.debugWriterGateArmed())
+                assertEquals(0 to 0, subject.debugWriterCounts())
+                assertFalse(subject.debugWriterGateArmed())
                 started.complete(Unit)
                 release.await()
                 database
@@ -67,8 +67,8 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
         assertTrue(result.await() === original)
         assertEquals(1, invocationCount)
         assertTrue(manager.currentDb.value === replacement)
-        assertEquals(0 to 0, manager.debugWriterCounts())
-        assertFalse(manager.debugWriterGateArmed())
+        assertEquals(0 to 0, subject.debugWriterCounts())
+        assertFalse(subject.debugWriterGateArmed())
     }
 
     @Test
@@ -96,7 +96,7 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
             captured in manager.closedDatabases,
             "the captured pool must stay open while the read is suspended",
         )
-        assertFalse(manager.debugAcceptingWrites())
+        assertFalse(subject.debugAcceptingWrites())
         assertFailsWith<IllegalStateException> { manager.withReadDb { emptyList<Nothing>() } }
 
         release.complete(Unit)
@@ -125,12 +125,12 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
         }
 
         started.await()
-        assertEquals(1, manager.debugReaderCount(captured))
+        assertEquals(1, subject.debugReaderCount(captured))
         manager.switchActiveDatabase("addrB")
         manager.existingDbNamesForTest = listOf(firstName, secondName)
         armableDs.edit { it[intPreferencesKey(DatabaseConstants.CACHE_LIMIT_KEY)] = 1 }
         manager.cacheLimit.first { it == 1 }
-        manager.debugEnforceCacheLimit()
+        subject.debugEnforceCacheLimit()
 
         assertFalse(captured in manager.closedDatabases, "eviction must defer while the captured pool has a reader")
 
@@ -138,7 +138,7 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
         assertTrue(read.await() === captured)
         runCurrent()
 
-        assertEquals(0, manager.debugReaderCount(captured))
+        assertEquals(0, subject.debugReaderCount(captured))
         assertEquals(1, manager.closedDatabases.count { it === captured })
         assertTrue(firstName in manager.deletedDatabaseNames)
     }
@@ -154,7 +154,7 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
         manager.beforeMerge = { actualSource, actualDestination, _ ->
             assertTrue(actualSource === source)
             assertTrue(actualDestination === destination)
-            assertTrue(manager.debugWriterGateArmed())
+            assertTrue(subject.debugWriterGateArmed())
             mergeStarted.complete(Unit)
             releaseMerge.await()
         }
@@ -172,8 +172,8 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
         }
 
         readStarted.await()
-        assertEquals(1, manager.debugReaderCount(source))
-        assertTrue(manager.debugWriterGateArmed())
+        assertEquals(1, subject.debugReaderCount(source))
+        assertTrue(subject.debugWriterGateArmed())
 
         releaseMerge.complete(Unit)
         association.await()
@@ -183,7 +183,7 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
 
         releaseRead.complete(Unit)
         assertTrue(read.await().isEmpty())
-        assertEquals(0, manager.debugReaderCount(source))
+        assertEquals(0, subject.debugReaderCount(source))
     }
 
     @Test
@@ -208,15 +208,15 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
         manager.existingDbNamesForTest = listOf(firstName, secondName)
         armableDs.edit { it[intPreferencesKey(DatabaseConstants.CACHE_LIMIT_KEY)] = 1 }
         manager.cacheLimit.first { it == 1 }
-        manager.debugEnforceCacheLimit()
+        subject.debugEnforceCacheLimit()
 
-        assertEquals(1, manager.debugReaderCount(captured))
+        assertEquals(1, subject.debugReaderCount(captured))
         assertFalse(captured in manager.closedDatabases)
 
         read.cancelAndJoin()
         runCurrent()
 
-        assertEquals(0, manager.debugReaderCount(captured))
+        assertEquals(0, subject.debugReaderCount(captured))
         assertEquals(1, manager.closedDatabases.count { it === captured })
         assertTrue(firstName in manager.deletedDatabaseNames)
     }
@@ -251,26 +251,26 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
 
         firstStarted.await()
         secondStarted.await()
-        assertEquals(2, manager.debugReaderCount(captured))
+        assertEquals(2, subject.debugReaderCount(captured))
 
         manager.switchActiveDatabase("addrB")
         manager.existingDbNamesForTest = listOf(firstName, secondName)
         armableDs.edit { it[intPreferencesKey(DatabaseConstants.CACHE_LIMIT_KEY)] = 1 }
         manager.cacheLimit.first { it == 1 }
-        manager.debugEnforceCacheLimit()
+        subject.debugEnforceCacheLimit()
 
         releaseFirst.complete(Unit)
         assertTrue(firstRead.await() === captured)
         runCurrent()
 
-        assertEquals(1, manager.debugReaderCount(captured))
+        assertEquals(1, subject.debugReaderCount(captured))
         assertFalse(captured in manager.closedDatabases, "one remaining reader must keep the pool open")
 
         releaseSecond.complete(Unit)
         assertTrue(secondRead.await() === captured)
         runCurrent()
 
-        assertEquals(0, manager.debugReaderCount(captured))
+        assertEquals(0, subject.debugReaderCount(captured))
         assertEquals(1, manager.closedDatabases.count { it === captured })
         assertTrue(firstName in manager.deletedDatabaseNames)
     }
@@ -295,7 +295,7 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
             }
         }
 
-        val eviction = async { manager.debugEnforceCacheLimit() }
+        val eviction = async { subject.debugEnforceCacheLimit() }
         victimSelected.await()
 
         val reacquire = async {
@@ -305,7 +305,7 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
         runCurrent()
 
         assertFalse(reacquire.isCompleted, "switching back to the selected victim must wait for eviction")
-        assertEquals(0, manager.debugReaderCount(victim))
+        assertEquals(0, subject.debugReaderCount(victim))
 
         releaseEviction.complete(Unit)
         eviction.await()
@@ -313,7 +313,7 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
 
         assertEquals(1, manager.closedDatabases.count { it === victim })
         assertTrue(reopened !== victim, "a later read must use a newly opened pool, not the evicted victim")
-        assertEquals(0, manager.debugReaderCount(victim))
+        assertEquals(0, subject.debugReaderCount(victim))
     }
 
     @Test
@@ -330,8 +330,8 @@ class DatabaseManagerReadTest : DatabaseManagerTestFixture() {
 
         assertEquals("read failed", failure.message)
         assertEquals(1, invocationCount)
-        assertEquals(0, manager.debugReaderCount())
-        assertEquals(0 to 0, manager.debugWriterCounts())
-        assertFalse(manager.debugWriterGateArmed())
+        assertEquals(0, subject.debugReaderCount())
+        assertEquals(0 to 0, subject.debugWriterCounts())
+        assertFalse(subject.debugWriterGateArmed())
     }
 }

@@ -44,21 +44,21 @@ class DatabaseManagerBackfillTest : DatabaseManagerTestFixture() {
         val mergeStarted = CompletableDeferred<Unit>()
         manager.beforeMerge = { _, _, _ -> mergeStarted.complete(Unit) }
 
-        val backfillJob = launch { manager.backfillSearchIndexIfNeeded(source) }
+        val backfillJob = launch { subject.backfillSearchIndexIfNeeded(source) }
         assertEquals(source, backfillStarted.await())
         val associateJob = launch { manager.associateCurrentDevice(nodeNum = 123, deviceId = "deadbeefdeadbeef") }
         runCurrent()
 
         assertFalse(mergeStarted.isCompleted, "merge must wait for the admitted backfill writer")
-        assertTrue(manager.debugWriterGateArmed())
+        assertTrue(subject.debugWriterGateArmed())
         releaseBackfill.complete(Unit)
         backfillJob.join()
         associateJob.join()
 
         assertTrue(mergeStarted.isCompleted)
         assertEquals(destination, manager.currentDb.value)
-        assertFalse(manager.debugWriterGateArmed())
-        val (writers, waiters) = manager.debugWriterCounts()
+        assertFalse(subject.debugWriterGateArmed())
+        val (writers, waiters) = subject.debugWriterCounts()
         assertEquals(0, writers)
         assertEquals(0, waiters)
     }
@@ -70,10 +70,10 @@ class DatabaseManagerBackfillTest : DatabaseManagerTestFixture() {
         val staleDb = manager.currentDb.value
         manager.switchActiveDatabase("addrB")
 
-        manager.backfillSearchIndexIfNeeded(staleDb)
+        subject.backfillSearchIndexIfNeeded(staleDb)
 
         assertTrue(manager.backfillDatabases.isEmpty(), "stale scheduled DB must not be backfilled")
-        val (writers, waiters) = manager.debugWriterCounts()
+        val (writers, waiters) = subject.debugWriterCounts()
         assertEquals(0, writers)
         assertEquals(0, waiters)
     }
@@ -91,19 +91,19 @@ class DatabaseManagerBackfillTest : DatabaseManagerTestFixture() {
         val associateJob = launch { manager.associateCurrentDevice(nodeNum = 123, deviceId = "deadbeefdeadbeef") }
         mergeStarted.await()
 
-        val backfillJob = launch { manager.backfillSearchIndexIfNeeded(source) }
+        val backfillJob = launch { subject.backfillSearchIndexIfNeeded(source) }
         runCurrent()
         backfillJob.cancelAndJoin()
         assertTrue(manager.backfillDatabases.isEmpty(), "cancelled gate waiter must not start backfill work")
-        val (writersDuringMerge, waitersDuringMerge) = manager.debugWriterCounts()
+        val (writersDuringMerge, waitersDuringMerge) = subject.debugWriterCounts()
         assertEquals(0, writersDuringMerge)
         assertEquals(0, waitersDuringMerge)
 
         releaseMerge.complete(Unit)
         associateJob.join()
         assertEquals(destination, manager.currentDb.value)
-        assertFalse(manager.debugWriterGateArmed())
-        val (writers, waiters) = manager.debugWriterCounts()
+        assertFalse(subject.debugWriterGateArmed())
+        val (writers, waiters) = subject.debugWriterCounts()
         assertEquals(0, writers)
         assertEquals(0, waiters)
     }
