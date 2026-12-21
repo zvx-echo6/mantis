@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 umask 077
-[[ "$GITHUB_REPOSITORY" == zvx-echo6/mantis && "$GITHUB_REF" == refs/heads/main ]]
+[[ "$GITHUB_REPOSITORY" == zvx-echo6/mantis && ( "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" == refs/heads/dev ) ]]
 [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]]
 [[ "$GITHUB_ACTOR" == zvx-echo6 && "$GITHUB_TRIGGERING_ACTOR" == "$GITHUB_ACTOR" ]]
 [[ "$DESTINATION" == testflight && "$CONFIRM" == 'UPLOAD MANTIS' ]]

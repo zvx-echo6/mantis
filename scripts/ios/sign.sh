@@ -5,7 +5,7 @@ umask 077
 [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY" == zvx-echo6/mantis ]]
 [[ "$GITHUB_ACTOR" == zvx-echo6 && "$GITHUB_TRIGGERING_ACTOR" == "$GITHUB_ACTOR" && "$GITHUB_RUN_ATTEMPT" == 1 ]]
 case "$DESTINATION:$GITHUB_REF" in
-  device:refs/heads/main|device:refs/heads/dev|testflight:refs/heads/main) ;;
+  device:refs/heads/main|device:refs/heads/dev|testflight:refs/heads/main|testflight:refs/heads/dev) ;;
   *) exit 1 ;;
 esac
 [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ && "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,3}$ ]]

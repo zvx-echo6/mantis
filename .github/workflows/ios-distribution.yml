@@ -18,7 +18,7 @@ on:
         default: device
         required: true
       confirmation:
-        description: Only for TestFlight on main, enter UPLOAD MANTIS
+        description: Only for TestFlight on dev or main, enter UPLOAD MANTIS
         type: string
         required: false
 
@@ -44,7 +44,7 @@ jobs:
           [[ "$REVIEWED" == "$GITHUB_SHA" && "$GITHUB_RUN_ATTEMPT" == 1 && "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,3}$ ]]
           case "$DESTINATION:$GITHUB_REF" in
             device:refs/heads/main|device:refs/heads/dev) ;;
-            testflight:refs/heads/main) [[ "$CONFIRM" == 'UPLOAD MANTIS' && "$GITHUB_RUN_ATTEMPT" == 1 ]] ;;
+            testflight:refs/heads/main|testflight:refs/heads/dev) [[ "$CONFIRM" == 'UPLOAD MANTIS' && "$GITHUB_RUN_ATTEMPT" == 1 ]] ;;
             *) exit 1 ;;
           esac
 
@@ -106,7 +106,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Upload the verified IPA to TestFlight without assigning testers
-        if: inputs.destination == 'testflight' && inputs.confirmation == 'UPLOAD MANTIS' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+        if: inputs.destination == 'testflight' && inputs.confirmation == 'UPLOAD MANTIS' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') && github.run_attempt == '1'
         env:
           CONFIRM: ${{ inputs.confirmation }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
