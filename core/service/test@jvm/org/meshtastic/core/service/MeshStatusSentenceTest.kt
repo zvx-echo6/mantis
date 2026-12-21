@@ -47,7 +47,7 @@ class MeshStatusSentenceTest {
         val snapshot = MeshStatusSnapshot(connected = false, unreadMessages = 3, nodesHeard = 12)
 
         assertEquals(
-            "Not connected to a radio. Open Meshtastic on your phone to connect.",
+            "Not connected to a radio. Open MANTIS on your phone to connect.",
             meshStatusSentence(snapshot),
         )
     }
