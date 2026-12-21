@@ -32,7 +32,7 @@ case "$mode" in
   native-tests)
     test "$(uname -m)" = arm64
     ./kotlin task :navigation:testIosSimulatorArm64Debug :ble:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug \
-      :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug
+      :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug :service:testIosSimulatorArm64Debug
     exit 0
     ;;
   simulator|device) ;;
@@ -71,7 +71,7 @@ for runtime, group in devices.items():
     if not match or int(match[1])<18: continue
     for d in group:
         if d["name"].startswith("iPhone") and d["isAvailable"]:
-            candidates.append((int(match[1]),int(match[2] or 0),d["name"],d["deviceTypeIdentifier"],runtime))
+            candidates.append((int(match[1]),int(match[2] or 0),"Pro Max" in d["name"],d["name"],d["deviceTypeIdentifier"],runtime))
 if not candidates: sys.exit("No iOS 18 or newer iPhone simulator runtime on this runner")
 print(*max(candidates)[-2:])
 ')
