@@ -18,6 +18,7 @@ package org.meshtastic.core.database
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import kotlinx.coroutines.CoroutineScope
 
 /** Creates a platform-specific [DataStore] for database-related preferences; `Preferences` has no wasmJs variant. */
-expect fun createDatabaseDataStore(name: String): DataStore<Preferences>
+expect fun createDatabaseDataStore(name: String, scope: CoroutineScope): DataStore<Preferences>

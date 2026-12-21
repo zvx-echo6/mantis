@@ -24,6 +24,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.CoroutineScope
 import okio.Path
 import okio.Path.Companion.toPath
 import org.meshtastic.core.common.util.createMissingOwnerOnlyDirectories
@@ -68,11 +69,12 @@ actual fun deleteDatabase(dbName: String) {
 }
 
 /** Creates a JVM DataStore for database preferences in the data directory. */
-actual fun createDatabaseDataStore(name: String): DataStore<Preferences> {
+actual fun createDatabaseDataStore(name: String, scope: CoroutineScope): DataStore<Preferences> {
     val dir = desktopDataDir() + "/datastore"
     createOwnerOnlyDirectories(File(dir))
     return PreferenceDataStoreFactory.create(
         corruptionHandler = ReplaceFileCorruptionHandler(produceNewData = { emptyPreferences() }),
+        scope = scope,
         produceFile = { File(dir, "$name.preferences_pb") },
     )
 }

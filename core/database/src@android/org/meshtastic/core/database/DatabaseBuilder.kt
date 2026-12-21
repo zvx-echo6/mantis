@@ -25,6 +25,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.CoroutineScope
 import okio.Path
 import okio.Path.Companion.toPath
 import org.meshtastic.core.common.ContextServices
@@ -59,7 +60,9 @@ actual fun deleteDatabase(dbName: String) {
 }
 
 /** Creates an Android DataStore for database preferences. */
-actual fun createDatabaseDataStore(name: String): DataStore<Preferences> = PreferenceDataStoreFactory.create(
-    corruptionHandler = ReplaceFileCorruptionHandler(produceNewData = { emptyPreferences() }),
-    produceFile = { ContextServices.app.preferencesDataStoreFile(name) },
-)
+actual fun createDatabaseDataStore(name: String, scope: CoroutineScope): DataStore<Preferences> =
+    PreferenceDataStoreFactory.create(
+        corruptionHandler = ReplaceFileCorruptionHandler(produceNewData = { emptyPreferences() }),
+        scope = scope,
+        produceFile = { ContextServices.app.preferencesDataStoreFile(name) },
+    )

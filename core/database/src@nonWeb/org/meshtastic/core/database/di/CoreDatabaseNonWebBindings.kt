@@ -21,6 +21,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import org.meshtastic.core.common.di.ApplicationCoroutineScope
 import org.meshtastic.core.database.createDatabaseDataStore
 
 /** Provides [DatabaseDataStore], which `Preferences` keeps off web. */
@@ -29,6 +30,6 @@ import org.meshtastic.core.database.createDatabaseDataStore
 object CoreDatabaseNonWebBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDatabaseDataStore(): DatabaseDataStore =
-        createDatabaseDataStore("db-manager-prefs").asDatabaseDataStore()
+    fun provideDatabaseDataStore(scope: ApplicationCoroutineScope): DatabaseDataStore =
+        createDatabaseDataStore("db-manager-prefs", scope).asDatabaseDataStore()
 }

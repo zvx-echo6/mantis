@@ -24,9 +24,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import org.meshtastic.core.common.util.ioDispatcher
+import org.meshtastic.core.common.di.ApplicationCoroutineScope
 import org.meshtastic.core.common.util.iosDataStorePath
 import org.meshtastic.core.prefs.store.PrefsStore
 import org.meshtastic.core.prefs.store.asPrefsStore
@@ -34,10 +32,9 @@ import org.meshtastic.core.prefs.store.asPrefsStore
 /** Each filename has a single active DataStore for the lifetime of the graph. */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class IosPrefsStoreFactory : PrefsStoreFactory {
+class IosPrefsStoreFactory(private val scope: ApplicationCoroutineScope) : PrefsStoreFactory {
     private val lock = SynchronizedObject()
     private val stores = mutableMapOf<String, PrefsStore>()
-    private val scope = CoroutineScope(ioDispatcher + SupervisorJob())
 
     override fun create(names: PrefsNames): PrefsStore = synchronized(lock) {
         stores.getOrPut(names.desktop) {

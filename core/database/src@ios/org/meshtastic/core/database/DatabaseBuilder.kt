@@ -26,10 +26,8 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import okio.Path
 import okio.Path.Companion.toPath
-import org.meshtastic.core.common.util.ioDispatcher
 import org.meshtastic.core.common.util.iosDataStorePath
 import org.meshtastic.core.database.MeshtasticDatabase.Companion.configureCommon
 import platform.Foundation.NSDocumentDirectory
@@ -64,10 +62,7 @@ actual fun deleteDatabase(dbName: String) {
 }
 
 /** Persists the database routing and radio-to-database associations across launches. */
-actual fun createDatabaseDataStore(name: String): DataStore<Preferences> =
-    openDatabasePreferences(name, CoroutineScope(ioDispatcher + SupervisorJob()))
-
-internal fun openDatabasePreferences(name: String, scope: CoroutineScope): DataStore<Preferences> =
+actual fun createDatabaseDataStore(name: String, scope: CoroutineScope): DataStore<Preferences> =
     PreferenceDataStoreFactory.createWithPath(
         scope = scope,
         corruptionHandler = ReplaceFileCorruptionHandler(produceNewData = { emptyPreferences() }),

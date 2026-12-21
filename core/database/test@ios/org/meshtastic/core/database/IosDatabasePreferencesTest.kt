@@ -24,10 +24,10 @@ class IosDatabasePreferencesTest {
         val first = SupervisorJob()
         val second = SupervisorJob()
         try {
-            val store = openDatabasePreferences(name, CoroutineScope(ioDispatcher + first))
+            val store = createDatabaseDataStore(name, CoroutineScope(ioDispatcher + first))
             store.edit { it[key] = "demo" }
             first.cancelAndJoin()
-            val reopened = openDatabasePreferences(name, CoroutineScope(ioDispatcher + second))
+            val reopened = createDatabaseDataStore(name, CoroutineScope(ioDispatcher + second))
             assertEquals("demo", reopened.data.first()[key])
         } finally {
             first.cancelAndJoin()
