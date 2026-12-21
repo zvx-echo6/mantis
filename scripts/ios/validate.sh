@@ -3,7 +3,7 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
-mode=${1:?Use kotlin, simulator, or device}
+mode=${1:?Use kotlin, simulator, native-tests, or device}
 root=${RUNNER_TEMP:-"$PWD/build/validation"}
 mkdir -p "$root"
 project=iosApp/module.xcodeproj
@@ -27,6 +27,12 @@ case "$mode" in
     done
     ./kotlin task "${tasks[@]}"
     ./kotlin task :iosApp:check@aboutlibraries
+    exit 0
+    ;;
+  native-tests)
+    test "$(uname -m)" = arm64
+    ./kotlin task :navigation:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug \
+      :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug
     exit 0
     ;;
   simulator|device) ;;
@@ -89,9 +95,3 @@ fi
 # Export only the named first-launch and demo screenshots. No logs, result bundles or app binaries leave this runner.
 xcrun xcresulttool export attachments --path "$result" --output-path "$root/attachments"
 python3 scripts/ios/demo-screenshots.py "$root/attachments" "$root/demo-screenshots"
-
-if [[ -n "${GITHUB_OUTPUT:-}" ]]; then echo 'screenshots=verified' >> "$GITHUB_OUTPUT"; fi
-
-# Exercise Kotlin/Native after checking that the shared shell starts and responds to input.
-./kotlin task :navigation:testIosSimulatorArm64Debug :database:testIosSimulatorArm64Debug \
-  :map:testIosSimulatorArm64Debug :settings:testIosSimulatorArm64Debug
