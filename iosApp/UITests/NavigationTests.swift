@@ -6,7 +6,18 @@ final class NavigationTests: XCTestCase {
     func testSharedShellWithDemoRadio() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-MANTISDemo", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        // Validate the normal entry point on a clean simulator before requesting mock data.
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 45))
+        let welcome = NSPredicate(format: "label CONTAINS[c] %@", "Get started")
+        XCTAssertTrue(app.descendants(matching: .any).matching(welcome).firstMatch.waitForExistence(timeout: 30))
+        let title = NSPredicate(format: "label ==[c] %@", "MANTIS")
+        XCTAssertTrue(app.descendants(matching: .any).matching(title).firstMatch.waitForExistence(timeout: 10))
+        capture("MANTIS-Welcome", app)
+        app.terminate()
+
+        app.launchArguments += ["-MANTISDemo"]
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 45))
 

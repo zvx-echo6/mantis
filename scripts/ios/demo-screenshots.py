@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Copy only the three screenshots named by NavigationTests from an xcresult export."""
+"""Copy only the screenshots named by NavigationTests from an xcresult export."""
 
 import json
 import pathlib
@@ -9,7 +9,7 @@ import sys
 
 def collect(source, destination):
     manifest = json.loads((source / "manifest.json").read_text())
-    required = {"MANTIS-Nodes", "MANTIS-Messages", "MANTIS-Settings"}
+    required = {"MANTIS-Welcome", "MANTIS-Nodes", "MANTIS-Messages", "MANTIS-Settings"}
     destination.mkdir(parents=True, exist_ok=True)
     for case in manifest:
         if "testSharedShellWithDemoRadio" not in case.get("testIdentifier", ""):

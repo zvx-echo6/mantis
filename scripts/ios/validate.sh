@@ -52,7 +52,7 @@ if [[ "$mode" == device ]]; then
 fi
 
 ./kotlin task :iosApp:preBuildIosAppIosSimulatorArm64Debug
-device=$(xcrun simctl list devices available --json | python3 -c '
+target=$(xcrun simctl list devices available --json | python3 -c '
 import json, re, sys
 devices=json.load(sys.stdin)["devices"]
 candidates=[]
@@ -61,10 +61,18 @@ for runtime, group in devices.items():
     if not match or int(match[1])<18: continue
     for d in group:
         if d["name"].startswith("iPhone") and d["isAvailable"]:
-            candidates.append((int(match[1]),int(match[2] or 0),d["name"],d["udid"]))
+            candidates.append((int(match[1]),int(match[2] or 0),d["name"],d["deviceTypeIdentifier"],runtime))
 if not candidates: sys.exit("No iOS 18 or newer iPhone simulator runtime on this runner")
-print(max(candidates)[-1])
+print(*max(candidates)[-2:])
 ')
+# A disposable simulator guarantees first-run state and keeps personal data out of demo evidence.
+read -r device_type runtime <<< "$target"
+device=$(xcrun simctl create "MANTIS-$$" "$device_type" "$runtime")
+cleanup_simulator() {
+  xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
+  xcrun simctl delete "$device"
+}
+trap cleanup_simulator EXIT
 xcrun simctl bootstatus "$device" -b
 sim=(-destination "platform=iOS Simulator,id=$device" -sdk iphonesimulator)
 xcodebuild "${common[@]}" "${sim[@]}" build-for-testing
@@ -78,7 +86,7 @@ if ! xcodebuild "${common[@]}" "${sim[@]}" -resultBundlePath "$result" \
     | tail -70 | cut -c1-400 || true
   exit 1
 fi
-# Export just our three named demo screenshots. No logs, result bundles or app binaries leave this runner.
+# Export only the named first-launch and demo screenshots. No logs, result bundles or app binaries leave this runner.
 xcrun xcresulttool export attachments --path "$result" --output-path "$root/attachments"
 python3 scripts/ios/demo-screenshots.py "$root/attachments" "$root/demo-screenshots"
 
