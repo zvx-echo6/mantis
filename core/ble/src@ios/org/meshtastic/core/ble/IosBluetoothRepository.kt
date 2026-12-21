@@ -42,9 +42,14 @@ import kotlin.uuid.Uuid
 object IosBluetooth {
     private val observed = MutableStateFlow(BluetoothState())
     val state = observed.asStateFlow()
+    private val isSupported = MutableStateFlow(true)
+    val supported = isSupported.asStateFlow()
+    private val authorizationStatus = MutableStateFlow(CBManager.authorization)
+    val authorization = authorizationStatus.asStateFlow()
     private val delegate = object : NSObject(), CBCentralManagerDelegateProtocol {
         override fun centralManagerDidUpdateState(central: CBCentralManager) {
-            supported = central.state != CBManagerStateUnsupported
+            isSupported.value = central.state != CBManagerStateUnsupported
+            authorizationStatus.value = CBManager.authorization
             observed.value = BluetoothState(
                 hasPermissions = CBManager.authorization == CBManagerAuthorizationAllowedAlways,
                 enabled = central.state == CBManagerStatePoweredOn,
@@ -52,11 +57,10 @@ object IosBluetooth {
         }
     }
     private var monitor: CBCentralManager? = null
-    var supported: Boolean = true
-        private set
 
     fun refresh(requestAccess: Boolean = false) {
         dispatch_async(dispatch_get_main_queue()) {
+            authorizationStatus.value = CBManager.authorization
             if (requestAccess || CBManager.authorization != CBManagerAuthorizationNotDetermined) {
                 val existing = monitor
                 if (existing != null) {
@@ -76,7 +80,7 @@ class IosBluetoothRepository : BluetoothRepository {
         IosBluetooth.refresh()
     }
 
-    override val isSupported: Boolean get() = IosBluetooth.supported
+    override val isSupported: Boolean get() = IosBluetooth.supported.value
     override val state: StateFlow<BluetoothState> = IosBluetooth.state
 
     override fun refreshState() = IosBluetooth.refresh()
