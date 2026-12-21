@@ -17,6 +17,11 @@ python3 - "$app" <<'PY'
 import json, pathlib, plistlib, sys
 app = pathlib.Path(sys.argv[1])
 info = plistlib.loads((app/"Info.plist").read_bytes())
+privacy = plistlib.loads((app/"PrivacyInfo.xcprivacy").read_bytes())
+reasons = {row["NSPrivacyAccessedAPIType"]: row["NSPrivacyAccessedAPITypeReasons"]
+           for row in privacy["NSPrivacyAccessedAPITypes"]}
+assert "C617.1" in reasons["NSPrivacyAccessedAPICategoryFileTimestamp"]
+assert "35F9.1" in reasons["NSPrivacyAccessedAPICategorySystemBootTime"]
 assert "bluetooth-central" in info["UIBackgroundModes"]
 assert "_meshtastic._tcp" in info["NSBonjourServices"]
 assert all(info[k] for k in ("NSCameraUsageDescription", "NSLocationWhenInUseUsageDescription",
