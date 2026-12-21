@@ -188,6 +188,8 @@ private fun checkHeaders(headerFile: Path, files: List<Path>, moduleDir: Path, f
         val text = file.readText()
         when {
             pattern.matcher(text).lookingAt() -> null
+            // New MANTIS sources use SPDX. Never stamp the upstream owner's name on new work.
+            text.startsWith("// SPDX-License-Identifier: GPL-3.0-or-later\n") -> null
             format -> {
                 file.writeText(stamped + "\n\n" + text.trimStart())
                 null
