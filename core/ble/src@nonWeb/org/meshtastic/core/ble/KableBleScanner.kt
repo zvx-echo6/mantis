@@ -22,6 +22,7 @@ import com.juul.kable.UnmetRequirementException
 import com.juul.kable.UnmetRequirementReason
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -70,25 +71,33 @@ internal fun resolveKableScanFilter(
 private fun Advertisement.toScanResult(): KableScanResult =
     KableScanResult(identifier = identifier.toString(), name = name, advertisement = this)
 
+private fun kableAdvertisements(loggingConfig: BleLoggingConfig, filter: KableScanFilter): Flow<KableScanResult> {
+    val scanner = Scanner {
+        platformScanConfig()
+        logging { applyConfig(loggingConfig) }
+        when (filter) {
+            KableScanFilter.None -> Unit
+            is KableScanFilter.Address -> filters { match { address = filter.value } }
+            is KableScanFilter.ServiceUuid -> filters { match { services = listOf(filter.value) } }
+        }
+    }
+    return scanner.advertisements.map(Advertisement::toScanResult)
+}
+
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-open class KableBleScanner(private val loggingConfig: BleLoggingConfig) : BleScanner {
+open class KableBleScanner
+internal constructor(
+    private val withScanQuota: suspend (suspend () -> Unit) -> Unit,
+    private val advertisements: (KableScanFilter) -> Flow<KableScanResult>,
+) : BleScanner {
+    @Inject
+    constructor(loggingConfig: BleLoggingConfig) : this(
+        withScanQuota = { scan -> BleScanQuota.withScan(scan) },
+        advertisements = { filter -> kableAdvertisements(loggingConfig, filter) },
+    )
+
     override val addressIsHardware: Boolean = bleAddressIsHardware
-
-    internal open suspend fun <T> withScanQuota(scan: suspend () -> T): T = BleScanQuota.withScan(scan)
-
-    internal open fun advertisements(filter: KableScanFilter): Flow<KableScanResult> {
-        val scanner = Scanner {
-            platformScanConfig()
-            logging { applyConfig(loggingConfig) }
-            when (filter) {
-                KableScanFilter.None -> Unit
-                is KableScanFilter.Address -> filters { match { address = filter.value } }
-                is KableScanFilter.ServiceUuid -> filters { match { services = listOf(filter.value) } }
-            }
-        }
-        return scanner.advertisements.map(Advertisement::toScanResult)
-    }
 
     // ThrowsCount: four deliberate rethrow paths, one per exception family that can surface here — cancellation
     // (must propagate untouched), the SDK's scan quota refusal, and Kable's UnmetRequirementException (an IOException)
