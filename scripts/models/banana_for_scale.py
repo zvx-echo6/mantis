@@ -18,7 +18,7 @@ The drawing, drawings/banana_icon.svg ("Banana icon" by Keistutis on Openclipart
 https://openclipart.org/detail/189457/banana), is rendered without its drop shadow and stood on
 end, stem up. Its outline is inflated into a round banana at real size, about 100 x 185 x 44 mm,
 and the rendered drawing is laid on its front (+Z) and back. The front carries an oval white
-label with the Meshtastic logo, like a grocery store sticker. Y is up, units are meters and the
+label with the MANTIS logo, like a grocery store sticker. Y is up, units are meters and the
 banana stands on y = 0, like the flasher's device models. The credit goes in the file's
 asset.copyright, which the viewer shows. It writes
 core/resources/composeResources/files/models/banana_for_scale.glb.
@@ -43,7 +43,7 @@ from skimage import measure
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 DRAWING = os.path.join(HERE, "drawings", "banana_icon.svg")
-LOGO = os.path.join(HERE, "drawings", "meshtastic_logo_black.svg")
+LOGO = os.path.join(HERE, "drawings", "mantis_logo_black.svg")
 OUT = os.path.join(
     ROOT, "core", "resources", "composeResources", "files", "models", "banana_for_scale.glb"
 )
@@ -89,7 +89,7 @@ def silhouette(image):
 
 def labeled(texture, mask, meters_per_px):
     """The texture with an oval white label halfway up the banana, in the middle of its width,
-    turned to run along it, with the Meshtastic logo upright on it."""
+    turned to run along it, with the MANTIS logo upright on it."""
     inside = ndimage.distance_transform_edt(mask)
     rows, cols = np.nonzero(mask)
     row = (rows.min() + rows.max()) // 2
