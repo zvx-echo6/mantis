@@ -95,6 +95,17 @@ abstract class CommonPacketRepositoryTest {
     }
 
     @Test
+    fun `a conversation pager follows a change of radio database with the same contact key`() =
+        runTest(testDispatcher) {
+            repository.getMessagesFromPaged("8!aaaa0001", includeFiltered = false) { Node(num = 1) }.test {
+                val first = awaitItem()
+                dbProvider.switchToNewDatabase()
+                assertNotEquals(first, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `clearAllUnreadCounts works with real DB`() = runTest(testDispatcher) {
         repository.clearAllUnreadCounts()
         // No exception thrown

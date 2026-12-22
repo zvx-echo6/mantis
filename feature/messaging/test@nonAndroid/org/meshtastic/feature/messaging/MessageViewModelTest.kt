@@ -190,6 +190,24 @@ class MessageViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
     }
 
+    @Test
+    fun `saving or clearing drafts keeps the live pager while changing filters replaces it`() = runTest {
+        viewModel.getMessagesFromPaged(draftContact).test {
+            awaitItem()
+            packetRepository.setDraft(draftContact, "One")
+            advanceUntilIdle()
+            expectNoEvents()
+            packetRepository.setDraft(draftContact, "")
+            advanceUntilIdle()
+            expectNoEvents()
+            packetRepository.setContactFilteringDisabled(draftContact, true)
+            awaitItem()
+            viewModel.setContactKey("8!aabbccdd")
+            awaitItem()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
     @Test fun testDraftIsRestoredFromTheRepository() = runTest { loadDraftAndAwait(stored = "half typed") }
 
     @Test

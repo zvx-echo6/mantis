@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -254,6 +255,9 @@ class MessageViewModel(
             val includeFiltered = showFiltered || filteringDisabled
             contactKey to includeFiltered
         }
+            // Draft, read and mute updates do not change the query. Replacing a live pager here
+            // briefly empties the conversation just as the composer clears after a send.
+            .distinctUntilChanged()
             .flatMapLatest { (contactKey, includeFiltered) ->
                 packetRepository.getMessagesFromPaged(contactKey, includeFiltered, ::getNode)
             }
