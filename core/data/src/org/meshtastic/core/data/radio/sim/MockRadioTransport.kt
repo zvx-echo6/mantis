@@ -764,7 +764,10 @@ class MockRadioTransport(scope: CoroutineScope, val address: String) : VirtualRa
         Data.Builder()
             .also { wb ->
                 wb.portnum = PortNum.ROUTING_APP
-                wb.payload = Routing.Builder().build().encode().toByteString()
+                // An empty Routing has no error_reason. The SDK emits a routing report only
+                // for an explicit result, including NONE for a successful acknowledgement.
+                val ack = Routing.Builder().also { it.error_reason = Routing.Error.NONE }.build()
+                wb.payload = ack.encode().toByteString()
                 wb.request_id = msgId
             }
             .build(),
@@ -818,8 +821,9 @@ class MockRadioTransport(scope: CoroutineScope, val address: String) : VirtualRa
         transportScope.handledLaunch {
             delay(ACK_DELAY)
             lifecycle.runIfOpen {
-                val directPeer = scenario.peers[scenario.directPeerIndex]
-                publish(makeAck(directPeer.num, packet.from, packet.id))
+                val peer =
+                    scenario.peers.firstOrNull { it.num == packet.to } ?: scenario.peers[scenario.directPeerIndex]
+                publish(makeAck(peer.num, packet.from, packet.id))
             }
         }
     }
