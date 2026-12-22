@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -67,6 +68,7 @@ import org.meshtastic.core.model.NodeAddress
 import org.meshtastic.core.model.Reaction
 import org.meshtastic.core.model.hasDisplayName
 import org.meshtastic.core.ui.component.ListScrollbar
+import org.meshtastic.core.ui.util.LocalDismissKeyboardOnBackgroundTap
 import org.meshtastic.feature.messaging.component.DateSeparator
 import org.meshtastic.feature.messaging.component.MessageItem
 import org.meshtastic.feature.messaging.component.MessageStatusDialog
@@ -254,12 +256,16 @@ private fun MessageListPagedContent(
         onBackCompleted = { openReactionBarFor = null },
     )
 
+    val backgroundFocus = if (LocalDismissKeyboardOnBackgroundTap.current) LocalFocusManager.current else null
     Box(
         modifier =
-        modifier.fillMaxSize().pointerInput(Unit) {
+        modifier.fillMaxSize().pointerInput(backgroundFocus) {
             // Only taps no row consumed reach here, so this closes on the background without stealing a tap meant
             // for a bubble or an emoji.
-            detectTapGestures { openReactionBarFor = null }
+            detectTapGestures {
+                openReactionBarFor = null
+                backgroundFocus?.clearFocus()
+            }
         },
     ) {
         LazyColumn(

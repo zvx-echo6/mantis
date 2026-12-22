@@ -74,6 +74,102 @@ final class NavigationTests: XCTestCase {
         // Retain the screen we actually reached if the accessibility assertion fails.
         if app.state == .runningForeground { capture("MANTIS-About", app) }
         XCTAssertTrue(found, "Missing the MANTIS expansion after opening Settings → About")
+
+        checkMessageKeyboard(app)
+
+        // Return to the simulated radio without depending on the previous conversation's back stack.
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(nodes.waitForExistence(timeout: 45))
+        checkSettingsKeyboard(app)
+    }
+
+    @MainActor
+    private func checkMessageKeyboard(_ app: XCUIApplication) {
+        tap("Messages", in: app)
+        let elements = app.descendants(matching: .any)
+        let channel = elements.matching(NSPredicate(format: "label CONTAINS %@", "Lunch at the lookout")).firstMatch
+        XCTAssertTrue(channel.waitForExistence(timeout: 15))
+        XCTAssertTrue(waitForStationaryRow(channel))
+        channel.tap()
+
+        let keyboard = app.keyboards.firstMatch
+        let send = elements.matching(NSPredicate(format: "label == %@", "Send")).firstMatch
+        XCTAssertTrue(send.waitForExistence(timeout: 15), "Missing the demo conversation composer")
+        // The edit area is immediately left of the trailing Send icon, even when the placeholder disappears.
+        @MainActor
+        func focusDraft() {
+            let field = send.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            field.withOffset(CGVector(dx: -100, dy: 0)).tap()
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
+        }
+        focusDraft()
+        app.typeText("Mantis")
+        // The formatting controls exist only while a draft of at least three characters has focus.
+        let bold = elements.matching(NSPredicate(format: "label == %@", "Bold")).firstMatch
+        XCTAssertTrue(bold.waitForExistence(timeout: 8))
+        XCTAssertTrue(waitForStationaryRow(send))
+        focusDraft()
+        XCTAssertTrue(bold.exists, "A tap inside the draft cleared focus")
+
+        // Incoming demo bubbles leave a gutter on the right. Tap the list without opening a message.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.31)).tap()
+        XCTAssertTrue(bold.waitForNonExistence(timeout: 6), "The draft kept focus")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 6), "The chat keyboard stayed open")
+        XCTAssertTrue(waitForStationaryRow(send))
+        focusDraft()
+        XCTAssertTrue(bold.waitForExistence(timeout: 6), "The draft was lost on dismissal")
+        XCTAssertTrue(waitForStationaryRow(send))
+        send.tap()
+        let sent = NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS[c] %@", "Message from", "Mantis")
+        XCTAssertTrue(elements.matching(sent).firstMatch.waitForExistence(timeout: 10), "The demo send was lost")
+    }
+
+    @MainActor
+    private func checkSettingsKeyboard(_ app: XCUIApplication) {
+        tap("Settings", in: app)
+        let elements = app.descendants(matching: .any)
+        let search = elements.matching(NSPredicate(
+            format: "label CONTAINS[c] %@ OR placeholderValue == %@", "Search settings", "Search settings"
+        )).firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        XCTAssertTrue(waitForStationaryRow(search))
+        search.tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
+        app.typeText("xyzxyzxyz")
+        let empty = elements.matching(NSPredicate(format: "label == %@", "No settings match that")).firstMatch
+        XCTAssertTrue(empty.waitForExistence(timeout: 10))
+        empty.tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 6), "The expanded search keyboard stayed open")
+        XCTAssertTrue(empty.exists, "Tapping the results dismissed search or cleared the query")
+        let back = elements.matching(NSPredicate(format: "label == %@", "Navigate Back")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 8))
+        back.tap()
+
+        let user = elements.matching(NSPredicate(format: "label == %@", "User")).firstMatch
+        XCTAssertTrue(user.waitForExistence(timeout: 12))
+        XCTAssertTrue(waitForStationaryRow(user))
+        user.tap()
+        // Compose exposes a populated field's text as its value. The label can be a separate child.
+        let field = "identifier == %@ OR value == %@ OR label == %@"
+        let name = elements.matching(NSPredicate(format: field, "user_long_name", "Base Camp", "Long Name")).firstMatch
+        let shortName = elements.matching(NSPredicate(format: field, "user_short_name", "BASE", "Short Name")).firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 12))
+        XCTAssertTrue(waitForStationaryRow(name))
+        name.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
+        XCTAssertTrue(waitForStationaryRow(shortName))
+        shortName.tap()
+        // The demo's short name is BASE. This counter is visible only in the focused field.
+        let counter = elements.matching(NSPredicate(format: "label == %@", "4/4")).firstMatch
+        XCTAssertTrue(counter.waitForExistence(timeout: 6), "Focus did not move to Short Name")
+        XCTAssertTrue(keyboard.exists)
+        let heading = elements.matching(NSPredicate(format: "label == %@", "User Config")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 8))
+        heading.tap()
+        XCTAssertTrue(counter.waitForNonExistence(timeout: 6), "The name field kept focus")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 6), "The settings keyboard stayed open")
     }
 
     @MainActor

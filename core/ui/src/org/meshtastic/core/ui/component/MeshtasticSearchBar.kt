@@ -64,6 +64,7 @@ import org.meshtastic.core.ui.icon.Close
 import org.meshtastic.core.ui.icon.MeshtasticIcons
 import org.meshtastic.core.ui.icon.Search
 import org.meshtastic.core.ui.util.LocalTvMode
+import org.meshtastic.core.ui.util.dismissKeyboardOnBackgroundTap
 import org.meshtastic.core.ui.util.verticalDpadMovesFocus
 
 /** Appended to the caller's tag for the field the expanded overlay shows, so a test can target one of the two. */
@@ -203,9 +204,19 @@ fun MeshtasticSearchBar(
             expandedContent
         }
     if (splitsHorizontally) {
-        ExpandedDockedSearchBar(state = searchBarState, inputField = { inputField(expandedTag) }, content = content)
+        ExpandedDockedSearchBar(
+            state = searchBarState,
+            inputField = { inputField(expandedTag) },
+            modifier = Modifier.dismissKeyboardOnBackgroundTap(),
+            content = content,
+        )
     } else {
-        ExpandedFullScreenSearchBar(state = searchBarState, inputField = { inputField(expandedTag) }, content = content)
+        ExpandedFullScreenSearchBar(
+            state = searchBarState,
+            inputField = { inputField(expandedTag) },
+            modifier = Modifier.dismissKeyboardOnBackgroundTap(),
+            content = content,
+        )
     }
 }
 
