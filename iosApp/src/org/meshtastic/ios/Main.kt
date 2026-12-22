@@ -9,6 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import androidx.lifecycle.coroutineScope
 import com.juul.kable.CentralManager
@@ -33,6 +34,8 @@ import org.meshtastic.core.ui.theme.isDarkTheme
 import org.meshtastic.core.ui.util.BarcodeScanner
 import org.meshtastic.core.ui.util.LocalBarcodeScannerProvider
 import org.meshtastic.core.ui.util.LocalBarcodeScannerSupported
+import org.meshtastic.core.ui.util.LocalDismissKeyboardOnBackgroundTap
+import org.meshtastic.core.ui.util.dismissKeyboardOnBackgroundTap
 import org.meshtastic.core.ui.viewmodel.UIViewModel
 import org.meshtastic.feature.intro.AppIntroGate
 import org.meshtastic.feature.map.maplibre.MapLibreMapViewProvider
@@ -101,6 +104,7 @@ fun mainViewController(scanner: QrPresenter?, demo: Boolean): UIViewController {
     return ComposeUIViewController {
         MeshtasticDiRoot(app.metroViewModelFactory) {
             CompositionLocalProvider(
+                LocalDismissKeyboardOnBackgroundTap provides true,
                 LocalBarcodeScannerSupported provides (scanner != null),
                 LocalBarcodeScannerProvider provides { result -> rememberScanner(scanner, result) },
             ) {
@@ -139,7 +143,7 @@ private fun MantisShell(demo: Boolean, ui: UIViewModel = metroViewModel()) {
     CompositionLocalProvider(*maps) {
         ProvideEventTheme(edition, useEventTheme, ui::setEventThemeEnabled) {
             AppTheme(darkTheme = isDarkTheme(theme)) {
-                Surface {
+                Surface(modifier = Modifier.dismissKeyboardOnBackgroundTap()) {
                     AppIntroGate(onboarded, ui::onAppIntroCompleted) {
                         MeshtasticMainScreen(multiBackstack = stacks, uiViewModel = ui)
                     }
