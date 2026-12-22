@@ -296,9 +296,13 @@ class FakeRadioController :
     }
 
     override suspend fun sendSharedContact(nodeNum: Int): Boolean {
+        prepareDirectMessageContact(nodeNum)
+        return true
+    }
+
+    override fun prepareDirectMessageContact(nodeNum: Int) {
         sendSharedContactFailure?.let { throw it }
         sentSharedContacts.add(nodeNum)
-        return true
     }
 
     override suspend fun setIgnored(nodeNum: Int, ignored: Boolean) {}

@@ -194,7 +194,8 @@ internal fun MessageListPaged(
     // Auto-scroll to bottom when new messages arrive
     AutoScrollToBottomPaged(
         listState = listState,
-        messages = state.messages,
+        itemCount = state.messages.itemCount,
+        newestUuid = state.messages.itemSnapshotList.items.firstOrNull()?.uuid,
         hasUnreadMessages = state.hasUnreadMessages,
         hasDialogOpen = hasDialogOpen,
     )
@@ -475,9 +476,10 @@ private fun RenderPagedChatMessageRow(
 
 @Suppress("CyclomaticComplexMethod")
 @Composable
-private fun AutoScrollToBottomPaged(
+internal fun AutoScrollToBottomPaged(
     listState: LazyListState,
-    messages: LazyPagingItems<Message>,
+    itemCount: Int,
+    newestUuid: Long?,
     hasUnreadMessages: Boolean,
     hasDialogOpen: Boolean = false,
     itemThreshold: Int = 3,
@@ -508,13 +510,11 @@ private fun AutoScrollToBottomPaged(
         }
     }
 
-    // Consolidated scroll logic to prevent race conditions
-    // Fixes issue where multiple scroll operations could trigger simultaneously
-    // by unifying all scroll triggers into a single LaunchedEffect
-    LaunchedEffect(messages.itemCount) {
+    // A refreshed full page can replace the oldest row with a new DM without changing its size.
+    LaunchedEffect(itemCount, newestUuid) {
         // Use cached position (captured when scroll was idle) to decide if we should auto-scroll
         // This prevents race conditions where new message renders before we check position
-        if (cachedAtBottom && messages.itemCount > 0) {
+        if (cachedAtBottom && itemCount > 0 && !hasDialogOpen && !isScrollInProgress) {
             scrollToItem(0)
             // Update cache immediately after scrolling
             cachedAtBottom = true

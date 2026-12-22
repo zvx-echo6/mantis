@@ -135,23 +135,31 @@ internal class MessagingControllerImpl(
     }
 
     override suspend fun sendSharedContact(nodeNum: Int): Boolean {
-        nodeManager.myNodeNum.value ?: return false
+        val contact = sharedContact(nodeNum) ?: return false
+        return safeCatching { sessionAdmin.await("Share contact") { addContact(contact) } is AdminResult.Success }
+            .getOrDefault(false)
+    }
+
+    override fun prepareDirectMessageContact(nodeNum: Int) {
+        val contact = sharedContact(nodeNum) ?: return
+        sessionAdmin.launch("Share contact") { addContact(contact) }
+    }
+
+    private fun sharedContact(nodeNum: Int): SharedContact? {
+        nodeManager.myNodeNum.value ?: return null
         val nodeDef = nodeRepository.getNode(NodeAddress.numToDefaultId(nodeNum))
         // Firmware assigns public_key unconditionally, so a keyless contact clears the key the radio already holds.
         return if (nodeDef.user.public_key.size == 0) {
             Logger.w { "sendSharedContact rejected: no public key on file for node $nodeNum" }
-            false
+            null
         } else {
-            val contact =
-                SharedContact.Builder()
-                    .also { wb ->
-                        wb.node_num = nodeDef.num
-                        wb.user = nodeDef.user
-                        wb.manually_verified = nodeDef.manuallyVerified
-                    }
-                    .build()
-            safeCatching { sessionAdmin.await("Share contact") { addContact(contact) } is AdminResult.Success }
-                .getOrDefault(false)
+            SharedContact.Builder()
+                .also { wb ->
+                    wb.node_num = nodeDef.num
+                    wb.user = nodeDef.user
+                    wb.manually_verified = nodeDef.manuallyVerified
+                }
+                .build()
         }
     }
 

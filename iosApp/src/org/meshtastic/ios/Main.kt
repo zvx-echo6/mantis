@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package org.meshtastic.ios
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -10,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import androidx.lifecycle.coroutineScope
 import com.juul.kable.CentralManager
@@ -26,6 +29,7 @@ import org.meshtastic.core.common.util.CommonUri
 import org.meshtastic.core.common.util.ioDispatcher
 import org.meshtastic.core.navigation.NotificationDeepLinks
 import org.meshtastic.core.navigation.rememberMultiBackstack
+import org.meshtastic.core.ui.component.LocalDismissSnackbarOnTap
 import org.meshtastic.core.ui.di.MeshtasticDiRoot
 import org.meshtastic.core.ui.navigation.startDestination
 import org.meshtastic.core.ui.theme.AppTheme
@@ -101,10 +105,13 @@ private fun rememberScanner(presenter: QrPresenter?, consume: (String?) -> Unit)
 
 fun mainViewController(scanner: QrPresenter?, demo: Boolean): UIViewController {
     val app = services
-    return ComposeUIViewController {
+    // The shared display consumes the IME inset. Panning the whole controller as well moves the
+    // conversation toolbar and navigation out of the safe area while the composer has focus.
+    return ComposeUIViewController(configure = { onFocusBehavior = OnFocusBehavior.DoNothing }) {
         MeshtasticDiRoot(app.metroViewModelFactory) {
             CompositionLocalProvider(
                 LocalDismissKeyboardOnBackgroundTap provides true,
+                LocalDismissSnackbarOnTap provides true,
                 LocalBarcodeScannerSupported provides (scanner != null),
                 LocalBarcodeScannerProvider provides { result -> rememberScanner(scanner, result) },
             ) {
@@ -145,7 +152,13 @@ private fun MantisShell(demo: Boolean, ui: UIViewModel = metroViewModel()) {
             AppTheme(darkTheme = isDarkTheme(theme)) {
                 Surface(modifier = Modifier.dismissKeyboardOnBackgroundTap()) {
                     AppIntroGate(onboarded, ui::onAppIntroCompleted) {
-                        MeshtasticMainScreen(multiBackstack = stacks, uiViewModel = ui)
+                        MeshtasticMainScreen(
+                            multiBackstack = stacks,
+                            uiViewModel = ui,
+                            // Account for the space already taken by the navigation bar. Keep the full
+                            // message field above the keyboard even before its formatting row appears.
+                            displayModifier = Modifier.recalculateWindowInsets().imePadding(),
+                        )
                     }
                 }
             }

@@ -355,10 +355,9 @@ fun MessageScreen(
             fun handle(event: MessageScreenEvent) {
                 when (event) {
                     is MessageScreenEvent.SendMessage -> {
-                        viewModel.sendMessage(event.text, contactKey, event.replyingToPacketId)
-                        if (event.replyingToPacketId != null) replyingToPacketId = null
-                        messageInputState.clearText()
-                        viewModel.clearDraftMessage()
+                        viewModel.sendDraft(messageInputState, contactKey, event) {
+                            if (replyingToPacketId == event.replyingToPacketId) replyingToPacketId = null
+                        }
                     }
 
                     is MessageScreenEvent.SendReaction ->
@@ -505,7 +504,7 @@ fun MessageScreen(
                                 handleQuickChatAction(
                                     action = action,
                                     messageInputState = messageInputState,
-                                    onSendMessage = { text -> onEvent(MessageScreenEvent.SendMessage(text)) },
+                                    onSendMessage = { text -> viewModel.sendMessage(text, contactKey) },
                                 )
                             },
                         )
@@ -588,6 +587,23 @@ fun MessageScreen(
                     newestUnreadSender = newestUnreadSender,
                 )
             }
+        }
+    }
+}
+
+/** A queued message owns only the draft that was on screen when Send was tapped. */
+internal fun MessageViewModel.sendDraft(
+    field: TextFieldState,
+    contactKey: String,
+    event: MessageScreenEvent.SendMessage,
+    onCleared: () -> Unit,
+) {
+    val original = field.text.toString()
+    sendMessage(event.text, contactKey, event.replyingToPacketId) {
+        if (field.text.toString() == original) {
+            field.clearText()
+            clearDraftMessage()
+            onCleared()
         }
     }
 }

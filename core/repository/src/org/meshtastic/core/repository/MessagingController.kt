@@ -46,6 +46,9 @@ interface MessagingController {
      */
     suspend fun sendSharedContact(nodeNum: Int): Boolean
 
+    /** Start the optional NodeDB update before a DM without waiting for the radio's acknowledgement. */
+    fun prepareDirectMessageContact(nodeNum: Int)
+
     /** A fresh non-zero remote shell session ID, or null without a radio session. */
     fun newRemoteShellSessionId(): Int?
 

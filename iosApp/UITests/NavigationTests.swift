@@ -82,6 +82,29 @@ final class NavigationTests: XCTestCase {
         app.launch()
         XCTAssertTrue(nodes.waitForExistence(timeout: 45))
         checkSettingsKeyboard(app)
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(nodes.waitForExistence(timeout: 45))
+        checkDirectMessages(app)
+    }
+
+    @MainActor
+    private func checkUndoAlert(_ app: XCUIApplication, channel: XCUIElement) {
+        let undo = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Undo")).firstMatch
+        // Swiping right mutes a conversation. Only a newly muted conversation offers Undo.
+        channel.swipeRight()
+        XCTAssertTrue(undo.waitForExistence(timeout: 8), "Missing Undo after muting the demo channel")
+        undo.tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 3), "Undo left the alert visible")
+
+        XCTAssertTrue(waitForStationaryRow(channel))
+        channel.swipeRight()
+        XCTAssertTrue(undo.waitForExistence(timeout: 8), "Undo did not restore the demo channel")
+        // Tap the body, away from the trailing action. A long snackbar would outlast this deadline.
+        let action = undo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        action.withOffset(CGVector(dx: -120, dy: 0)).tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 3), "Tapping the alert body did not dismiss it")
     }
 
     @MainActor
@@ -91,11 +114,16 @@ final class NavigationTests: XCTestCase {
         let channel = elements.matching(NSPredicate(format: "label CONTAINS %@", "Lunch at the lookout")).firstMatch
         XCTAssertTrue(channel.waitForExistence(timeout: 15))
         XCTAssertTrue(waitForStationaryRow(channel))
+        checkUndoAlert(app, channel: channel)
+        XCTAssertTrue(waitForStationaryRow(channel))
         channel.tap()
 
         let keyboard = app.keyboards.firstMatch
         let send = elements.matching(NSPredicate(format: "label == %@", "Send")).firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 15), "Missing the demo conversation composer")
+        let back = elements.matching(NSPredicate(format: "label == %@", "Navigate Back")).firstMatch
+        XCTAssertTrue(waitForStationaryRow(back))
+        let toolbarY = back.frame.midY
         // The edit area is immediately left of the trailing Send icon, even when the placeholder disappears.
         @MainActor
         func focusDraft() {
@@ -103,12 +131,34 @@ final class NavigationTests: XCTestCase {
             field.withOffset(CGVector(dx: -100, dy: 0)).tap()
             XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
         }
-        focusDraft()
-        app.typeText("Mantis")
-        // The formatting controls exist only while a draft of at least three characters has focus.
         let bold = elements.matching(NSPredicate(format: "label == %@", "Bold")).firstMatch
+        @MainActor
+        func checkShortDraft(_ count: Int) {
+            XCTAssertTrue(waitForStationaryRow(send, requireHittable: false))
+            XCTAssertTrue(keyboard.exists)
+            XCTAssertTrue(back.isHittable)
+            XCTAssertEqual(back.frame.midY, toolbarY, accuracy: 2, "The keyboard pushed the toolbar away")
+            XCTAssertFalse(bold.exists, "Formatting appeared before the third character")
+            // Send is centered in the 56-point, single-line Material field. Check the bottom border,
+            // not just the caret, which can still be visible when iOS covers the lower part of the field.
+            XCTAssertLessThanOrEqual(send.frame.midY + 28, keyboard.frame.minY + 1,
+                                     "The keyboard covers the composer at \(count) characters")
+        }
+        focusDraft()
+        checkShortDraft(0)
+        capture("MANTIS-EmptyDraft", app)
+        app.typeText("M")
+        checkShortDraft(1)
+        app.typeText("a")
+        checkShortDraft(2)
+        app.typeText("n")
         XCTAssertTrue(bold.waitForExistence(timeout: 8))
         XCTAssertTrue(waitForStationaryRow(send))
+        XCTAssertLessThanOrEqual(bold.frame.maxY, keyboard.frame.minY + 1, "Formatting is behind the keyboard")
+        XCTAssertTrue(back.isHittable)
+        XCTAssertEqual(back.frame.midY, toolbarY, accuracy: 2)
+        capture("MANTIS-FormattedDraft", app)
+        app.typeText("tis")
         focusDraft()
         XCTAssertTrue(bold.exists, "A tap inside the draft cleared focus")
 
@@ -123,6 +173,55 @@ final class NavigationTests: XCTestCase {
         send.tap()
         let sent = NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS[c] %@", "Message from", "Mantis")
         XCTAssertTrue(elements.matching(sent).firstMatch.waitForExistence(timeout: 10), "The demo send was lost")
+    }
+
+    @MainActor
+    private func checkDirectMessages(_ app: XCUIApplication) {
+        tap("Messages", in: app)
+        let elements = app.descendants(matching: .any)
+        let peer = elements.matching(NSPredicate(
+            format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "Can you see me on the map", "Kayak Dan"
+        )).firstMatch
+        XCTAssertTrue(peer.waitForExistence(timeout: 20), "Missing the demo direct conversation")
+        XCTAssertTrue(waitForStationaryRow(peer))
+        peer.tap()
+
+        let send = elements.matching(NSPredicate(format: "label == %@", "Send")).firstMatch
+        let back = elements.matching(NSPredicate(format: "label == %@", "Navigate Back")).firstMatch
+        let bold = elements.matching(NSPredicate(format: "label == %@", "Bold")).firstMatch
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(send.waitForExistence(timeout: 15))
+        XCTAssertTrue(waitForStationaryRow(back))
+        let toolbarY = back.frame.midY
+        let messages = ["River", "Forest"]
+        @MainActor
+        func bubble(_ text: String) -> XCUIElement {
+            let label = NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS[c] %@", "Message from", text)
+            return elements.matching(label).firstMatch
+        }
+        for text in messages {
+            XCTAssertTrue(waitForStationaryRow(send, requireHittable: false))
+            if !keyboard.exists {
+                let field = send.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                field.withOffset(CGVector(dx: -100, dy: 0)).tap()
+            }
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
+            app.typeText(text)
+            XCTAssertTrue(bold.waitForExistence(timeout: 8))
+            XCTAssertTrue(waitForStationaryRow(send))
+            XCTAssertTrue(back.isHittable)
+            XCTAssertEqual(back.frame.midY, toolbarY, accuracy: 2, "Typing a DM moved the top bar")
+            XCTAssertLessThanOrEqual(bold.frame.maxY, keyboard.frame.minY + 1)
+            send.tap()
+            XCTAssertTrue(bold.waitForNonExistence(timeout: 8), "A queued DM did not clear the field")
+            XCTAssertTrue(bubble(text).waitForExistence(timeout: 10), "Missing DM: \(text)")
+        }
+        // Check both after the second save and list refresh, while still in the same conversation.
+        for text in messages {
+            XCTAssertTrue(waitForStationaryRow(bubble(text)), "Lost DM: \(text)")
+        }
+        XCTAssertNotEqual(bubble(messages[0]).frame, bubble(messages[1]).frame, "Expected two separate DM bubbles")
+        capture("MANTIS-DirectMessages", app)
     }
 
     @MainActor
@@ -173,11 +272,11 @@ final class NavigationTests: XCTestCase {
     }
 
     @MainActor
-    private func waitForStationaryRow(_ row: XCUIElement) -> Bool {
+    private func waitForStationaryRow(_ row: XCUIElement, requireHittable: Bool = true) -> Bool {
         var previous: CGRect?
         var stableSamples = 0
         for _ in 0..<12 {
-            if row.exists && row.isHittable {
+            if row.exists && (!requireHittable || row.isHittable) {
                 let current = row.frame.integral
                 stableSamples = !current.isEmpty && current == previous ? stableSamples + 1 : 0
                 if stableSamples >= 2 { return true }

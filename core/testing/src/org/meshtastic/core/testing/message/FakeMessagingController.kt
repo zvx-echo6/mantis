@@ -52,8 +52,12 @@ class FakeMessagingController : MessagingController {
     }
 
     override suspend fun sendSharedContact(nodeNum: Int): Boolean {
-        sharedContactNums += nodeNum
+        prepareDirectMessageContact(nodeNum)
         return sharedContactResult
+    }
+
+    override fun prepareDirectMessageContact(nodeNum: Int) {
+        sharedContactNums += nodeNum
     }
 
     override fun newRemoteShellSessionId(): Int? = remoteShellSessionId

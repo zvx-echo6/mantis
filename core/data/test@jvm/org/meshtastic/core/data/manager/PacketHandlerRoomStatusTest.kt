@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import okio.ByteString.Companion.toByteString
 import org.meshtastic.core.common.di.asServiceScope
 import org.meshtastic.core.common.util.nowMillis
 import org.meshtastic.core.data.repository.PacketRepositoryImpl
@@ -37,6 +38,7 @@ import org.meshtastic.core.di.CoroutineDispatchers
 import org.meshtastic.core.model.DataPacket
 import org.meshtastic.core.model.LocalSendError
 import org.meshtastic.core.model.MessageStatus
+import org.meshtastic.core.model.Node
 import org.meshtastic.core.model.NodeAddress
 import org.meshtastic.core.repository.PersistedPacketId
 import org.meshtastic.core.repository.RadioInterfaceService
@@ -46,8 +48,10 @@ import org.meshtastic.core.testing.radio.FakeRadioInterfaceService
 import org.meshtastic.core.testing.radio.FakeServiceRepository
 import org.meshtastic.proto.FromRadio
 import org.meshtastic.proto.MeshPacket
+import org.meshtastic.proto.PortNum
 import org.meshtastic.proto.QueueStatus
 import org.meshtastic.proto.Routing
+import org.meshtastic.proto.User
 import org.meshtastic.sdk.ConnectionState
 import org.meshtastic.sdk.InMemoryStorageProvider
 import org.meshtastic.sdk.PacedMessageHandle
@@ -57,6 +61,7 @@ import org.meshtastic.sdk.testing.FakeRadioTransport
 import org.meshtastic.sdk.testing.toFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Queue receipts for a message sent from the UI must settle the row the UI stored, through the real DAO match. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -118,6 +123,39 @@ class PacketHandlerRoomStatusTest {
         fixture.db.close()
     }
 
+    @Test
+    fun `two PKI messages to one peer keep separate rows and independent queue results`() = runTest {
+        val fixture = fixture()
+        try {
+            val channel = NodeAddress.PKC_CHANNEL_INDEX
+            val key = "$channel${NodeAddress.numToDefaultId(PEER)}"
+            val (one, first) = fixture.saveUiMessage(904, channel, "One")
+            val (two, second) = fixture.saveUiMessage(905, channel, "Two")
+            fixture.handler.sendData(first)
+            runCurrent()
+            fixture.queueStatus(904, result = 0)
+            runCurrent()
+            fixture.handler.sendData(second)
+            runCurrent()
+            val packets = fixture.transport.outboundPackets().filter { it.decoded?.portnum == PortNum.TEXT_MESSAGE_APP }
+            assertEquals(listOf(904, 905), packets.map { it.id })
+            assertTrue(packets.all { it.to == PEER && it.pki_encrypted && it.channel == 0 })
+            fixture.queueStatus(905, result = 32)
+            runCurrent()
+
+            assertEquals(2, fixture.repository.getMessageCount(key))
+            val accepted = fixture.repository.getPacketByPersistedId(one)
+            val rejected = fixture.repository.getPacketByPersistedId(two)
+            assertEquals("One", accepted?.text)
+            assertEquals(MessageStatus.ENROUTE, accepted?.status)
+            assertEquals("Two", rejected?.text)
+            assertEquals(MessageStatus.ERROR, rejected?.status)
+        } finally {
+            fixture.client.disconnect()
+            fixture.db.close()
+        }
+    }
+
     private suspend fun TestScope.fixture(): Fixture {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val db = getInMemoryDatabaseBuilder().setQueryCoroutineContext(dispatcher).build()
@@ -155,7 +193,11 @@ class PacketHandlerRoomStatusTest {
                 override fun sendPaced(session: RadioSessionContext, packet: MeshPacket): PacedMessageHandle? =
                     if (radio.isSessionActive(session)) client.sendPaced(packet) else null
             }
-        val nodeManager = FakeNodeManager().apply { setMyNodeNum(LOCAL_NODE) }
+        val nodeManager = FakeNodeManager().apply {
+            setMyNodeNum(LOCAL_NODE)
+            val user = User.Builder().also { it.public_key = ByteArray(32) { 0x2B }.toByteString() }.build()
+            putNode(Node(num = PEER, user = user))
+        }
         val handler =
             PacketHandlerImpl(
                 lazy { repository },
@@ -176,15 +218,19 @@ class PacketHandlerRoomStatusTest {
         val client: RadioClient,
     ) {
         /** Stores a text the way SendMessageUseCase does: sender is our "!id", status QUEUED. */
-        suspend fun saveUiMessage(packetId: Int): Pair<PersistedPacketId, DataPacket> {
+        suspend fun saveUiMessage(
+            packetId: Int,
+            channel: Int = 0,
+            text: String = "hello",
+        ): Pair<PersistedPacketId, DataPacket> {
             val peer = NodeAddress.numToDefaultId(PEER)
             val packet =
-                DataPacket(peer, 0, "hello", null).apply {
+                DataPacket(peer, channel, text, null).apply {
                     from = NodeAddress.numToDefaultId(LOCAL_NODE)
                     id = packetId
                     status = MessageStatus.QUEUED
                 }
-            return repository.savePacket(LOCAL_NODE, "0$peer", packet, nowMillis) to packet
+            return repository.savePacket(LOCAL_NODE, "$channel$peer", packet, nowMillis) to packet
         }
 
         fun queueStatus(id: Int, result: Int) {

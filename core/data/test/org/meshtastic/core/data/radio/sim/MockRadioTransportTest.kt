@@ -16,11 +16,13 @@
  */
 package org.meshtastic.core.data.radio.sim
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -38,6 +40,7 @@ import org.meshtastic.proto.PortNum
 import org.meshtastic.proto.Telemetry
 import org.meshtastic.proto.ToRadio
 import org.meshtastic.sdk.InMemoryStorageProvider
+import org.meshtastic.sdk.MeshEvent
 import org.meshtastic.sdk.RadioClient
 import org.meshtastic.sdk.RadioSessionEvent
 import kotlin.test.Test
@@ -84,6 +87,53 @@ class MockRadioTransportTest {
             assertNotNull(snapshot.myInfo)
             assertTrue(snapshot.nodes.size >= MIN_DEMO_NODES)
         } finally {
+            client.disconnect()
+        }
+    }
+
+    @Test
+    fun `SDK reports separate demo direct acknowledgements from the addressed peers`() = runTest {
+        val scenario = MockScenario.SHOWCASE
+        val client =
+            RadioClient.Builder()
+                .transport(MockRadioTransport(backgroundScope, address = MockScenario.SHOWCASE_ADDRESS))
+                .storage(InMemoryStorageProvider())
+                .coroutineContext(backgroundScope.coroutineContext)
+                .autoSyncTimeOnConnect(false)
+                .sessionReceive()
+                .build()
+        val ready = CompletableDeferred<Unit>()
+        val reports = mutableListOf<MeshEvent.RoutingReport>()
+        val events = backgroundScope.launch {
+            client.sessionEvents.collect { event ->
+                if (event is RadioSessionEvent.Ready) ready.complete(Unit)
+                val report = (event as? RadioSessionEvent.Event)?.event as? MeshEvent.RoutingReport
+                if (report != null) reports.add(report)
+            }
+        }
+        try {
+            client.connect()
+            ready.await()
+            val peer = scenario.peers[scenario.directPeerIndex].num
+            val targets = listOf(901 to peer, 902 to peer, 903 to scenario.peers.first().num)
+            for ((id, recipient) in targets) {
+                val packet = MeshPacket.Builder().also {
+                    it.id = id
+                    it.from = scenario.myNode
+                    it.to = recipient
+                    it.want_ack = true
+                    it.decoded = Data.Builder().also { data ->
+                        data.portnum = PortNum.TEXT_MESSAGE_APP
+                        data.payload = "Test $id".encodeUtf8()
+                    }.build()
+                }.build()
+                assertTrue(client.sendPaced(packet).awaitAdmission())
+                advanceTimeBy(ACK_WINDOW_MS)
+                runCurrent()
+            }
+            assertEquals(targets, reports.filter { it.isAck }.map { it.requestId.raw to it.from.raw })
+        } finally {
+            events.cancel()
             client.disconnect()
         }
     }

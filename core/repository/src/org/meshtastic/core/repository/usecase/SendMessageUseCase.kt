@@ -173,7 +173,7 @@ class SendMessageUseCaseImpl(
         if (capabilities.canSendVerifiedContacts) {
             // Best-effort: inform firmware of the destination's public key for its NodeDB cache. The MeshPacket
             // itself carries the key directly, so the message can be encrypted regardless.
-            sendSharedContact(destNode)
+            prepareDirectMessageContact(destNode)
         } else if (channel == null) {
             // Legacy favoriting only applies to old-style DMs without PKI
             if (!destNode.isFavorite && !isClientBase) {
@@ -228,12 +228,9 @@ class SendMessageUseCaseImpl(
         }
     }
 
-    private suspend fun sendSharedContact(node: Node) {
+    private fun prepareDirectMessageContact(node: Node) {
         try {
-            val accepted = radioController.sendSharedContact(node.num)
-            if (!accepted) {
-                Logger.w { "Shared contact for node ${node.num} was not acknowledged by the radio" }
-            }
+            radioController.prepareDirectMessageContact(node.num)
         } catch (e: CancellationException) {
             throw e
         } catch (ex: Exception) {

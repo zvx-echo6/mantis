@@ -252,16 +252,20 @@ class PacketRepositoryImpl(private val dbManager: DatabaseProvider, private val 
         contactKey: String,
         getNode: suspend (String?) -> Node,
         pagingSource: (PacketDao) -> PagingSource<Int, PacketEntity>,
-    ): Flow<PagingData<Message>> = Pager(
-        config =
-        PagingConfig(
-            pageSize = MESSAGES_PAGE_SIZE,
-            enablePlaceholders = false,
-            initialLoadSize = MESSAGES_PAGE_SIZE,
-        ),
-        pagingSourceFactory = { pagingSource(dbManager.currentDb.value.packetDao()) },
-    )
-        .flow
+    ): Flow<PagingData<Message>> = dbManager
+        // A radio switch must replace the pager even when both radios use the same contact and filter.
+        .observeCurrentDb("PacketRepository.pagedMessages") { db ->
+            Pager(
+                config =
+                PagingConfig(
+                    pageSize = MESSAGES_PAGE_SIZE,
+                    enablePlaceholders = false,
+                    initialLoadSize = MESSAGES_PAGE_SIZE,
+                ),
+                pagingSourceFactory = { pagingSource(db.packetDao()) },
+            ).flow
+        }
+        .retryOnDbPoolFailure("PacketRepository.pagedMessages")
         .map { pagingData ->
             val cachedGetNode = memoize(getNode)
             val replyCache = mutableMapOf<Int, PacketEntity?>()
