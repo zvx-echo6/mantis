@@ -16,9 +16,11 @@
  */
 package org.meshtastic.core.ui.component
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -26,10 +28,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import org.meshtastic.core.ui.util.LocalSnackbarManager
 import org.meshtastic.core.ui.util.SnackbarManager
+
+/** Opt in from the iPhone host. Keep the other platforms' Material tap behavior. */
+@Suppress("CompositionLocalAllowlist")
+val LocalDismissSnackbarOnTap = staticCompositionLocalOf { false }
+
+@Composable
+fun MeshtasticSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
+    SnackbarHost(hostState = hostState, modifier = modifier) { data ->
+        val dismiss =
+            if (LocalDismissSnackbarOnTap.current) {
+                // The action and close buttons consume their own taps. Only a tap on the body reaches here.
+                Modifier.pointerInput(data) { detectTapGestures { data.dismiss() } }
+            } else {
+                Modifier
+            }
+        Snackbar(snackbarData = data, modifier = dismiss)
+    }
+}
 
 /**
  * Shared composable that observes [SnackbarManager.events] and provides a global [SnackbarHostState].
@@ -63,7 +85,7 @@ fun MeshtasticSnackbarProvider(
 
     Box(modifier = modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalSnackbarManager provides snackbarManager, content = content)
-        SnackbarHost(
+        MeshtasticSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().then(hostModifier),
         )

@@ -28,6 +28,7 @@ import org.meshtastic.core.common.util.CommonUri
 import org.meshtastic.core.common.util.ioDispatcher
 import org.meshtastic.core.navigation.NotificationDeepLinks
 import org.meshtastic.core.navigation.rememberMultiBackstack
+import org.meshtastic.core.ui.component.LocalDismissSnackbarOnTap
 import org.meshtastic.core.ui.di.MeshtasticDiRoot
 import org.meshtastic.core.ui.navigation.startDestination
 import org.meshtastic.core.ui.theme.AppTheme
@@ -107,6 +108,7 @@ fun mainViewController(scanner: QrPresenter?, demo: Boolean): UIViewController {
         MeshtasticDiRoot(app.metroViewModelFactory) {
             CompositionLocalProvider(
                 LocalDismissKeyboardOnBackgroundTap provides true,
+                LocalDismissSnackbarOnTap provides true,
                 LocalBarcodeScannerSupported provides (scanner != null),
                 LocalBarcodeScannerProvider provides { result -> rememberScanner(scanner, result) },
             ) {

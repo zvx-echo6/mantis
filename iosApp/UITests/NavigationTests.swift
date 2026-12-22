@@ -85,11 +85,31 @@ final class NavigationTests: XCTestCase {
     }
 
     @MainActor
+    private func checkUndoAlert(_ app: XCUIApplication, channel: XCUIElement) {
+        let undo = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Undo")).firstMatch
+        // Swiping right mutes a conversation. Only a newly muted conversation offers Undo.
+        channel.swipeRight()
+        XCTAssertTrue(undo.waitForExistence(timeout: 8), "Missing Undo after muting the demo channel")
+        undo.tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 3), "Undo left the alert visible")
+
+        XCTAssertTrue(waitForStationaryRow(channel))
+        channel.swipeRight()
+        XCTAssertTrue(undo.waitForExistence(timeout: 8), "Undo did not restore the demo channel")
+        // Tap the body, away from the trailing action. A long snackbar would outlast this deadline.
+        let action = undo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        action.withOffset(CGVector(dx: -120, dy: 0)).tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 3), "Tapping the alert body did not dismiss it")
+    }
+
+    @MainActor
     private func checkMessageKeyboard(_ app: XCUIApplication) {
         tap("Messages", in: app)
         let elements = app.descendants(matching: .any)
         let channel = elements.matching(NSPredicate(format: "label CONTAINS %@", "Lunch at the lookout")).firstMatch
         XCTAssertTrue(channel.waitForExistence(timeout: 15))
+        XCTAssertTrue(waitForStationaryRow(channel))
+        checkUndoAlert(app, channel: channel)
         XCTAssertTrue(waitForStationaryRow(channel))
         channel.tap()
 
