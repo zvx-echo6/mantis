@@ -103,12 +103,30 @@ final class NavigationTests: XCTestCase {
             field.withOffset(CGVector(dx: -100, dy: 0)).tap()
             XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
         }
-        focusDraft()
-        app.typeText("Mantis")
-        // The formatting controls exist only while a draft of at least three characters has focus.
         let bold = elements.matching(NSPredicate(format: "label == %@", "Bold")).firstMatch
+        @MainActor
+        func checkShortDraft(_ count: Int) {
+            XCTAssertTrue(waitForStationaryRow(send, requireHittable: false))
+            XCTAssertTrue(keyboard.exists)
+            XCTAssertFalse(bold.exists, "Formatting appeared before the third character")
+            // Send is centered in the 56-point, single-line Material field. Check the bottom border,
+            // not just the caret, which can still be visible when iOS covers the lower part of the field.
+            XCTAssertLessThanOrEqual(send.frame.midY + 28, keyboard.frame.minY + 1,
+                                     "The keyboard covers the composer at \(count) characters")
+        }
+        focusDraft()
+        checkShortDraft(0)
+        capture("MANTIS-EmptyDraft", app)
+        app.typeText("M")
+        checkShortDraft(1)
+        app.typeText("a")
+        checkShortDraft(2)
+        app.typeText("n")
         XCTAssertTrue(bold.waitForExistence(timeout: 8))
         XCTAssertTrue(waitForStationaryRow(send))
+        XCTAssertLessThanOrEqual(bold.frame.maxY, keyboard.frame.minY + 1, "Formatting is behind the keyboard")
+        capture("MANTIS-FormattedDraft", app)
+        app.typeText("tis")
         focusDraft()
         XCTAssertTrue(bold.exists, "A tap inside the draft cleared focus")
 
@@ -173,11 +191,11 @@ final class NavigationTests: XCTestCase {
     }
 
     @MainActor
-    private func waitForStationaryRow(_ row: XCUIElement) -> Bool {
+    private func waitForStationaryRow(_ row: XCUIElement, requireHittable: Bool = true) -> Bool {
         var previous: CGRect?
         var stableSamples = 0
         for _ in 0..<12 {
-            if row.exists && row.isHittable {
+            if row.exists && (!requireHittable || row.isHittable) {
                 let current = row.frame.integral
                 stableSamples = !current.isEmpty && current == previous ? stableSamples + 1 : 0
                 if stableSamples >= 2 { return true }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package org.meshtastic.ios
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -145,7 +147,13 @@ private fun MantisShell(demo: Boolean, ui: UIViewModel = metroViewModel()) {
             AppTheme(darkTheme = isDarkTheme(theme)) {
                 Surface(modifier = Modifier.dismissKeyboardOnBackgroundTap()) {
                     AppIntroGate(onboarded, ui::onAppIntroCompleted) {
-                        MeshtasticMainScreen(multiBackstack = stacks, uiViewModel = ui)
+                        MeshtasticMainScreen(
+                            multiBackstack = stacks,
+                            uiViewModel = ui,
+                            // Account for the space already taken by the navigation bar. Keep the full
+                            // message field above the keyboard even before its formatting row appears.
+                            displayModifier = Modifier.recalculateWindowInsets().imePadding(),
+                        )
                     }
                 }
             }
