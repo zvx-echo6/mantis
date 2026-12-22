@@ -69,6 +69,41 @@ class InProcessMessageQueueTest {
     }
 
     @Test
+    fun `a delayed rejection leaves that DM queued without losing or repeating the next DM to the same peer`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val repository = FakePacketRepository()
+            val radio = connectedRadio()
+            val queue = queue(repository, radio, dispatcher)
+            val first = queuedPacket().copy(channel = 8)
+            val second = first.copy(id = 8, bytes = "second".encodeToByteArray().toByteString())
+            val one = repository.savePacket(42, "8!remote", first, receivedTime = 1L)
+            val two = repository.savePacket(42, "8!remote", second, receivedTime = 2L)
+            val rejectFirst = CompletableDeferred<Unit>()
+            radio.onSendMessage = { packet ->
+                if (packet.id == first.id) {
+                    rejectFirst.await()
+                    error("Radio rejected the first send")
+                }
+            }
+
+            queue.enqueue(one)
+            queue.enqueue(two)
+            runCurrent()
+            assertEquals(listOf(second), radio.sentPackets)
+            rejectFirst.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(first, repository.getPacketByPersistedId(one))
+            assertEquals(MessageStatus.ENROUTE, repository.getPacketByPersistedId(two)?.status)
+            assertEquals(listOf(one), repository.rollbackEnroutePacketCalls)
+            radio.onSendMessage = {}
+            queue.enqueue(one)
+            advanceUntilIdle()
+            assertEquals(listOf(second, first), radio.sentPackets)
+        }
+
+    @Test
     fun `send failure rolls back only the exact claimed row`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val repository = FakePacketRepository()
