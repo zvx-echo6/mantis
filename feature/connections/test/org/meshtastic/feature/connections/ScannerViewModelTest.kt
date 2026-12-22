@@ -43,6 +43,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ScannerViewModelTest : ScannerViewModelTestFixture() {
@@ -125,43 +126,48 @@ class ScannerViewModelTest : ScannerViewModelTestFixture() {
         }
     }
 
+    // This case warms Compose resources and can take over a minute on a cold iOS simulator.
+    // Allow for setup in wall time while checking the exact retry deadline in virtual time.
     @Test
-    fun `scan startup failure cooldown prevents immediate retry and allows later manual retry`() = runTest {
-        warmScanFailureStrings()
-        var scanAttempts = 0
-        bleScanner.defaultScan = flow {
-            scanAttempts += 1
-            throw BleScanStartException(
-                reason = BleScanStartFailureReason.ApplicationRegistrationFailed,
-                cause = IllegalStateException("Failed to start scan as app cannot be registered"),
-            )
+    fun `scan startup failure cooldown prevents immediate retry and allows later manual retry`() =
+        runTest(timeout = 3.minutes) {
+            warmScanFailureStrings()
+            var scanAttempts = 0
+            bleScanner.defaultScan = flow {
+                scanAttempts += 1
+                throw BleScanStartException(
+                    reason = BleScanStartFailureReason.ApplicationRegistrationFailed,
+                    cause = IllegalStateException("Failed to start scan as app cannot be registered"),
+                )
+            }
+
+            // Keep the expected failures observable without symbolizing two native stack traces on the test thread.
+            val previousWriters = Logger.config.logWriterList
+            val logs = CapturingLogWriter()
+            Logger.setLogWriters(logs)
+            try {
+                viewModel.startBleScan()
+                assertEquals(1, scanAttempts)
+                assertEquals(false, viewModel.isBleScanning.value)
+
+                viewModel.startBleScan()
+                assertEquals(1, scanAttempts)
+
+                val cooldownMillis = BLE_SCAN_START_FAILURE_RETRY_COOLDOWN.inWholeMilliseconds
+                val scheduler = harness.testDispatcher.scheduler
+                scheduler.advanceTimeBy(cooldownMillis - 1)
+                viewModel.startBleScan()
+                assertEquals(1, scanAttempts)
+                scheduler.advanceTimeBy(1)
+                scheduler.runCurrent()
+                viewModel.startBleScan()
+
+                assertEquals(2, scanAttempts)
+                assertEquals(2, logs.entries.count { it.throwable is BleScanStartException })
+            } finally {
+                Logger.setLogWriters(previousWriters)
+            }
         }
-
-        // Keep the expected failures observable without symbolizing two native stack traces on the test thread.
-        val previousWriters = Logger.config.logWriterList
-        val logs = CapturingLogWriter()
-        Logger.setLogWriters(logs)
-        try {
-            viewModel.startBleScan()
-            assertEquals(1, scanAttempts)
-            assertEquals(false, viewModel.isBleScanning.value)
-
-            viewModel.startBleScan()
-            assertEquals(1, scanAttempts)
-
-            val cooldownMillis = BLE_SCAN_START_FAILURE_RETRY_COOLDOWN.inWholeMilliseconds
-            harness.testDispatcher.scheduler.advanceTimeBy(cooldownMillis - 1)
-            viewModel.startBleScan()
-            assertEquals(1, scanAttempts)
-            harness.testDispatcher.scheduler.advanceTimeBy(2)
-            viewModel.startBleScan()
-
-            assertEquals(2, scanAttempts)
-            assertEquals(2, logs.entries.count { it.throwable is BleScanStartException })
-        } finally {
-            Logger.setLogWriters(previousWriters)
-        }
-    }
 
     @Test
     fun `bluetooth-disabled failure allows an immediate retry once the user re-enables it`() = runTest {
