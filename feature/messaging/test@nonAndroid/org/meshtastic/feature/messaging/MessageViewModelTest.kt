@@ -16,6 +16,8 @@
  */
 package org.meshtastic.feature.messaging
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +37,7 @@ import org.meshtastic.core.repository.TransparentModeController
 import org.meshtastic.core.repository.usecase.SendMessageOutcome
 import org.meshtastic.core.resources.Res
 import org.meshtastic.core.resources.UiText
+import org.meshtastic.core.resources.message_send_error_not_sent
 import org.meshtastic.core.resources.transparent_mode_send_blocked
 import org.meshtastic.core.testing.message.FakeMessagingController
 import org.meshtastic.core.testing.message.FakeQuickChatActionRepository
@@ -302,20 +305,89 @@ class MessageViewModelTest {
     }
 
     @Test
+    fun `a double tap queues the same draft once and clears it only after success`() = runTest {
+        loadDraftAndAwait(" One ")
+        val field = TextFieldState(" One ")
+        val event = MessageScreenEvent.SendMessage("One", 72)
+        var clears = 0
+        repeat(2) { viewModel.sendDraft(field, draftContact, event) { clears++ } }
+        assertEquals(" One ", field.text.toString())
+        assertEquals(" One ", viewModel.draftMessage.value)
+
+        advanceUntilIdle()
+        assertEquals(1, clears)
+        assertEquals("", field.text.toString())
+        assertEquals("", viewModel.draftMessage.value)
+        assertEquals(listOf(FakeSendMessageUseCase.Sent("One", draftContact, 72)), sendMessageUseCase.sent)
+
+        field.setTextAndPlaceCursorAtEnd("One")
+        viewModel.sendDraft(field, draftContact, event) { clears++ }
+        advanceUntilIdle()
+        assertEquals(2, clears)
+        assertEquals(2, sendMessageUseCase.sent.size)
+    }
+
+    @Test
+    fun `a delayed queue result cannot erase the next message for the same person`() = runTest {
+        loadDraftAndAwait("One")
+        val field = TextFieldState("One")
+        viewModel.sendDraft(field, draftContact, MessageScreenEvent.SendMessage("One")) { error("Cleared new draft") }
+        field.setTextAndPlaceCursorAtEnd("Two")
+        viewModel.setDraftMessage("Two")
+        advanceUntilIdle()
+
+        assertEquals("Two", field.text.toString())
+        assertEquals("Two", viewModel.draftMessage.value)
+        assertEquals("Two", savedStateHandle.get<String>("draftMessage:$draftContact"))
+        assertEquals("One", sendMessageUseCase.sent.single().text)
+    }
+
+    @Test
+    fun `refusing a draft shows the reason and leaves the text and reply intact`() = runTest {
+        loadDraftAndAwait("One")
+        val field = TextFieldState("One")
+        val event = MessageScreenEvent.SendMessage("One", 42)
+        sendMessageUseCase.outcome = SendMessageOutcome.Refused
+        val previous = MessagingUiTextResolver.resolve
+        MessagingUiTextResolver.resolve = {
+            if (it == UiText.Resource(Res.string.message_send_error_not_sent)) "Not sent" else "other"
+        }
+        try {
+            snackbarManager.events.test {
+                viewModel.sendDraft(field, draftContact, event) { error("Cleared refused reply") }
+                advanceUntilIdle()
+                assertEquals("Not sent", awaitItem().message)
+                cancelAndIgnoreRemainingEvents()
+            }
+        } finally {
+            MessagingUiTextResolver.resolve = previous
+        }
+        assertEquals("One", field.text.toString())
+        assertEquals("One", viewModel.draftMessage.value)
+        assertEquals("One", packetRepository.getDraft(draftContact))
+    }
+
+    @Test
     fun `send persistence failure is shown through the snackbar manager`() = runTest {
+        loadDraftAndAwait("Hello")
+        val field = TextFieldState("Hello")
+        val event = MessageScreenEvent.SendMessage("Hello")
         sendMessageUseCase.failure = IllegalStateException("Message could not be saved")
 
         snackbarManager.events.test {
-            viewModel.sendMessage("Hello", "0!12345678", null)
+            viewModel.sendDraft(field, draftContact, event) { error("Cleared failed message") }
             advanceUntilIdle()
 
             assertEquals("Message could not be saved", awaitItem().message)
             cancelAndIgnoreRemainingEvents()
         }
-
-        eventually {
-            assertTrue(FakeSendMessageUseCase.Sent("Hello", "0!12345678", null) in sendMessageUseCase.sent)
-        }
+        assertEquals("Hello", field.text.toString())
+        assertEquals("Hello", packetRepository.getDraft(draftContact))
+        sendMessageUseCase.failure = null
+        viewModel.sendDraft(field, draftContact, event) {}
+        advanceUntilIdle()
+        assertEquals("", field.text.toString())
+        assertEquals(2, sendMessageUseCase.sent.size)
     }
 
     private fun connectToTransparentNode() {

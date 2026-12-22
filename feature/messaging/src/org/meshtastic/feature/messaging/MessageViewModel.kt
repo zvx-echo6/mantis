@@ -71,6 +71,7 @@ import org.meshtastic.core.repository.usecase.SendMessageOutcome
 import org.meshtastic.core.repository.usecase.SendMessageUseCase
 import org.meshtastic.core.resources.Res
 import org.meshtastic.core.resources.UiText
+import org.meshtastic.core.resources.message_send_error_not_sent
 import org.meshtastic.core.resources.translation_failed
 import org.meshtastic.core.resources.translation_model_download_failed
 import org.meshtastic.core.resources.translation_not_required
@@ -143,6 +144,9 @@ class MessageViewModel(
 
     private val sendErrorEvents = errorEventFlow()
 
+    // Composer sends run on Main. Ignore duplicate taps only while that exact draft is being queued.
+    private val pendingDraftSends = mutableSetOf<Triple<String, String, Int?>>()
+
     private var pendingDraftPersistence: Job? = null
 
     private var draftContactKey: String? = null
@@ -210,9 +214,13 @@ class MessageViewModel(
     val sendBlockedByTransparentMode: StateFlow<Boolean> =
         transparentModeController.active.stateInWhileSubscribed(initialValue = false)
 
-    private fun reportTransparentMode(outcome: SendMessageOutcome) {
-        if (outcome == SendMessageOutcome.TransparentMode) {
-            sendErrorEvents.tryEmit(UiText.Resource(Res.string.transparent_mode_send_blocked))
+    private fun reportSendFailure(outcome: SendMessageOutcome) {
+        when (outcome) {
+            SendMessageOutcome.TransparentMode ->
+                sendErrorEvents.tryEmit(UiText.Resource(Res.string.transparent_mode_send_blocked))
+
+            SendMessageOutcome.Refused -> sendErrorEvents.tryEmit(UiText.Resource(Res.string.message_send_error_not_sent))
+            is SendMessageOutcome.Queued -> Unit
         }
     }
 
@@ -429,16 +437,33 @@ class MessageViewModel(
      * @param contactKey The unique contact key, which is a combination of channel (optional) and node ID. Defaults to
      *   broadcasting on channel 0.
      * @param replyId The ID of the message this is a reply to, if any.
+     * @param onQueued Called for a composer send only after saving and queueing the message locally.
      */
-    fun sendMessage(str: String, contactKey: String = "0${NodeAddress.ID_BROADCAST}", replyId: Int? = null) {
+    fun sendMessage(
+        str: String,
+        contactKey: String = "0${NodeAddress.ID_BROADCAST}",
+        replyId: Int? = null,
+        onQueued: (() -> Unit)? = null,
+    ) {
+        val draft = Triple(contactKey, str, replyId)
+        if (onQueued != null && !pendingDraftSends.add(draft)) return
         safeLaunch(errorEvents = sendErrorEvents, tag = "sendMessage") {
-            reportTransparentMode(sendMessageUseCase.invoke(str, contactKey, replyId))
+            try {
+                val outcome = sendMessageUseCase(str, contactKey, replyId)
+                if (outcome is SendMessageOutcome.Queued) {
+                    if (draftContactKey == null || draftContactKey == contactKey) onQueued?.invoke()
+                } else {
+                    reportSendFailure(outcome)
+                }
+            } finally {
+                if (onQueued != null) pendingDraftSends.remove(draft)
+            }
         }
     }
 
     fun sendReaction(emoji: String, replyId: Int, contactKey: String) = safeLaunch(tag = "sendReaction") {
         if (transparentModeController.active.first()) {
-            reportTransparentMode(SendMessageOutcome.TransparentMode)
+            reportSendFailure(SendMessageOutcome.TransparentMode)
             return@safeLaunch
         }
         messagingController.sendReaction(emoji, replyId, contactKey)
@@ -453,7 +478,7 @@ class MessageViewModel(
      */
     fun resendMessage(uuid: Long, contactKey: String) {
         safeLaunch(errorEvents = sendErrorEvents, tag = "resendMessage") {
-            reportTransparentMode(sendMessageUseCase.resend(uuid, contactKey))
+            reportSendFailure(sendMessageUseCase.resend(uuid, contactKey))
         }
     }
 
