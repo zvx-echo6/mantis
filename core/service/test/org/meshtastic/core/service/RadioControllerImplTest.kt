@@ -479,6 +479,30 @@ class RadioControllerImplTest {
     }
 
     @Test
+    fun directMessagePreparationDoesNotWaitForContactAcknowledgement() = runTest {
+        val ack = CompletableDeferred<Unit>()
+        val admin = recordingAdmin().apply { beforeContactResult = { ack.await() } }
+        val controller = editController(backgroundScope, admin)
+        val user =
+            User.Builder()
+                .also { wb ->
+                    wb.id = NodeAddress.numToDefaultId(321)
+                    wb.public_key = TEST_PUBLIC_KEY
+                }
+                .build()
+        nodeRepository.setNodes(listOf(Node(num = 321, user = user, manuallyVerified = true)))
+
+        controller.prepareDirectMessageContact(321)
+        assertEquals(listOf("contact:321:true"), admin.commands)
+        // An explicit contact share must still wait for the real result.
+        val explicit = async { controller.sendSharedContact(321) }
+        runCurrent()
+        assertFalse(explicit.isCompleted)
+        ack.complete(Unit)
+        assertTrue(explicit.await())
+    }
+
+    @Test
     fun sendSharedContactReportsTheSdkResult() = runTest {
         val admin = recordingAdmin()
         val controller = editController(backgroundScope, admin)
@@ -991,6 +1015,7 @@ class RadioControllerImplTest {
         val commands = mutableListOf<String>()
         val rpcTimeouts = mutableListOf<Duration>()
         var contactResult: AdminResult<Unit> = AdminResult.Success(Unit)
+        var beforeContactResult: suspend () -> Unit = {}
 
         override fun forNode(dest: NodeId): AdminApi = also { targets += dest }
 
@@ -1068,6 +1093,7 @@ class RadioControllerImplTest {
 
         override suspend fun addContact(contact: SharedContact): AdminResult<Unit> {
             commands += "contact:${contact.node_num}:${contact.manually_verified}"
+            beforeContactResult()
             return contactResult
         }
 
@@ -1702,6 +1728,7 @@ class RadioControllerImplTest {
                 .build()
         nodeRepository.setNodes(listOf(Node(num = nodeNum, user = user)))
 
+        controller.prepareDirectMessageContact(nodeNum)
         val result = controller.sendSharedContact(nodeNum)
 
         assertFalse(result)

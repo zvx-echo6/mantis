@@ -204,6 +204,20 @@ class SendMessageUseCaseTest {
     }
 
     @Test
+    fun `two direct messages to one peer each keep a queued row when contact preparation fails`() = runTest {
+        setUpDirectMessage(firmwareVersion = "2.7.12")
+        val key = "${NodeAddress.PKC_CHANNEL_INDEX}!dest"
+        radioController.sendSharedContactFailure = RuntimeException("no contact response")
+        val texts = listOf("One", "Two")
+        texts.forEach { assertIs<SendMessageOutcome.Queued>(useCase(it, key)) }
+
+        assertEquals(texts, packetRepository.savedPackets.map { it.packet.text })
+        assertTrue(packetRepository.savedPackets.all { it.packet.to == "!dest" })
+        assertEquals(packetRepository.savedPackets.map { it.id }, messageQueue.enqueued)
+        assertEquals(2, messageQueue.enqueued.distinct().size)
+    }
+
+    @Test
     fun `a failed contact share still queues the message`() = runTest {
         setUpDirectMessage(firmwareVersion = "2.7.12")
         radioController.sendSharedContactFailure = RuntimeException("radio down")
