@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import androidx.lifecycle.coroutineScope
 import com.juul.kable.CentralManager
@@ -104,7 +105,9 @@ private fun rememberScanner(presenter: QrPresenter?, consume: (String?) -> Unit)
 
 fun mainViewController(scanner: QrPresenter?, demo: Boolean): UIViewController {
     val app = services
-    return ComposeUIViewController {
+    // The shared display consumes the IME inset. Panning the whole controller as well moves the
+    // conversation toolbar and navigation out of the safe area while the composer has focus.
+    return ComposeUIViewController(configure = { onFocusBehavior = OnFocusBehavior.DoNothing }) {
         MeshtasticDiRoot(app.metroViewModelFactory) {
             CompositionLocalProvider(
                 LocalDismissKeyboardOnBackgroundTap provides true,

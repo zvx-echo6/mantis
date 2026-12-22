@@ -12,7 +12,7 @@ def collect(source, destination):
     required = {
         "MANTIS-Welcome", "MANTIS-Connect", "MANTIS-Demo", "MANTIS-Nodes",
         "MANTIS-Messages", "MANTIS-Map", "MANTIS-Settings", "MANTIS-About",
-        "MANTIS-EmptyDraft", "MANTIS-FormattedDraft",
+        "MANTIS-EmptyDraft", "MANTIS-FormattedDraft", "MANTIS-DirectMessages",
     }
     destination.mkdir(parents=True, exist_ok=True)
     for case in manifest:

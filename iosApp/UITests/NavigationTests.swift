@@ -82,6 +82,11 @@ final class NavigationTests: XCTestCase {
         app.launch()
         XCTAssertTrue(nodes.waitForExistence(timeout: 45))
         checkSettingsKeyboard(app)
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(nodes.waitForExistence(timeout: 45))
+        checkDirectMessages(app)
     }
 
     @MainActor
@@ -116,6 +121,9 @@ final class NavigationTests: XCTestCase {
         let keyboard = app.keyboards.firstMatch
         let send = elements.matching(NSPredicate(format: "label == %@", "Send")).firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 15), "Missing the demo conversation composer")
+        let back = elements.matching(NSPredicate(format: "label == %@", "Navigate Back")).firstMatch
+        XCTAssertTrue(waitForStationaryRow(back))
+        let toolbarY = back.frame.midY
         // The edit area is immediately left of the trailing Send icon, even when the placeholder disappears.
         @MainActor
         func focusDraft() {
@@ -128,6 +136,8 @@ final class NavigationTests: XCTestCase {
         func checkShortDraft(_ count: Int) {
             XCTAssertTrue(waitForStationaryRow(send, requireHittable: false))
             XCTAssertTrue(keyboard.exists)
+            XCTAssertTrue(back.isHittable)
+            XCTAssertEqual(back.frame.midY, toolbarY, accuracy: 2, "The keyboard pushed the toolbar away")
             XCTAssertFalse(bold.exists, "Formatting appeared before the third character")
             // Send is centered in the 56-point, single-line Material field. Check the bottom border,
             // not just the caret, which can still be visible when iOS covers the lower part of the field.
@@ -145,6 +155,8 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(bold.waitForExistence(timeout: 8))
         XCTAssertTrue(waitForStationaryRow(send))
         XCTAssertLessThanOrEqual(bold.frame.maxY, keyboard.frame.minY + 1, "Formatting is behind the keyboard")
+        XCTAssertTrue(back.isHittable)
+        XCTAssertEqual(back.frame.midY, toolbarY, accuracy: 2)
         capture("MANTIS-FormattedDraft", app)
         app.typeText("tis")
         focusDraft()
@@ -161,6 +173,55 @@ final class NavigationTests: XCTestCase {
         send.tap()
         let sent = NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS[c] %@", "Message from", "Mantis")
         XCTAssertTrue(elements.matching(sent).firstMatch.waitForExistence(timeout: 10), "The demo send was lost")
+    }
+
+    @MainActor
+    private func checkDirectMessages(_ app: XCUIApplication) {
+        tap("Messages", in: app)
+        let elements = app.descendants(matching: .any)
+        let peer = elements.matching(NSPredicate(
+            format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "Can you see me on the map", "Kayak Dan"
+        )).firstMatch
+        XCTAssertTrue(peer.waitForExistence(timeout: 20), "Missing the demo direct conversation")
+        XCTAssertTrue(waitForStationaryRow(peer))
+        peer.tap()
+
+        let send = elements.matching(NSPredicate(format: "label == %@", "Send")).firstMatch
+        let back = elements.matching(NSPredicate(format: "label == %@", "Navigate Back")).firstMatch
+        let bold = elements.matching(NSPredicate(format: "label == %@", "Bold")).firstMatch
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(send.waitForExistence(timeout: 15))
+        XCTAssertTrue(waitForStationaryRow(back))
+        let toolbarY = back.frame.midY
+        let messages = ["River", "Forest"]
+        @MainActor
+        func bubble(_ text: String) -> XCUIElement {
+            let label = NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS[c] %@", "Message from", text)
+            return elements.matching(label).firstMatch
+        }
+        for text in messages {
+            XCTAssertTrue(waitForStationaryRow(send, requireHittable: false))
+            if !keyboard.exists {
+                let field = send.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                field.withOffset(CGVector(dx: -100, dy: 0)).tap()
+            }
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
+            app.typeText(text)
+            XCTAssertTrue(bold.waitForExistence(timeout: 8))
+            XCTAssertTrue(waitForStationaryRow(send))
+            XCTAssertTrue(back.isHittable)
+            XCTAssertEqual(back.frame.midY, toolbarY, accuracy: 2, "Typing a DM moved the top bar")
+            XCTAssertLessThanOrEqual(bold.frame.maxY, keyboard.frame.minY + 1)
+            send.tap()
+            XCTAssertTrue(bold.waitForNonExistence(timeout: 8), "A queued DM did not clear the field")
+            XCTAssertTrue(bubble(text).waitForExistence(timeout: 10), "Missing DM: \(text)")
+        }
+        // Check both after the second save and list refresh, while still in the same conversation.
+        for text in messages {
+            XCTAssertTrue(waitForStationaryRow(bubble(text)), "Lost DM: \(text)")
+        }
+        XCTAssertNotEqual(bubble(messages[0]).frame, bubble(messages[1]).frame, "Expected two separate DM bubbles")
+        capture("MANTIS-DirectMessages", app)
     }
 
     @MainActor
